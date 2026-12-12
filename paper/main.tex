@@ -1,0 +1,661 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\hypersetup{
+  pdftitle={Reciprocal Orders of 2, Base-2 Pseudoprimes, and Carmichael Numbers: Transfer Laws, Relativization Barriers, and Conditional Closure},
+  pdfauthor={Edwin Jongsma}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem*{hypKS}{Hypothesis $\mathrm{KS}(\varepsilon)$}
+\newtheorem*{hypSP}{Hypothesis $\mathrm{SP}$}
+\newtheorem*{hypAGP}{Hypothesis $\mathrm{AGP}(B_0)$}
+\newtheorem*{hypFS}{Hypothesis $\mathrm{FS}(\theta)$}
+\newtheorem*{conjErdos}{Erd\H{o}s's Order-Fiber Conjecture}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\lcm}{\operatorname{lcm}}
+
+\title[Reciprocal Orders of $2$, Pseudoprimes, and Carmichael Numbers]{%
+  Reciprocal Orders of $2$, Base-$2$ Pseudoprimes, and Carmichael Numbers:\\
+  Transfer Laws, Relativization Barriers, and Conditional Closure}
+
+\author{Edwin Jongsma}
+\address{Independent Researcher}
+\email{marvin@dionyziuz.com}
+
+\date{December 2026}
+
+\subjclass[2020]{11N36, 11A07, 11Y11, 68V20}
+\keywords{multiplicative order, base-2 pseudoprimes, Carmichael numbers, Murty--Srinivasan criterion, Artin's primitive root conjecture, smooth shifted primes, Olson's theorem, Lean 4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+Let l2(n) be the multiplicative order of 2 modulo an odd positive integer n, let S2(x) and F2(x) be the reciprocal order sums over odd integers n up to x and odd primes p up to x, let P2(x) and C(x) count base-2 pseudoprimes and Carmichael numbers up to x, and set L(x) = exp(log x log log log x / log log x). We present seven theorems formalized in Lean 4 and Mathlib (zero custom definitions in theorem statements, standard axioms only), separating three hypothesis-free results from four conditional implications with explicit theorem parameters. Without unproved assumptions, we formalize J. Perrenet's sharpened transfer inequality bounding P2(x) via S2(t) on the interval from x/Y cubed to x/Y for all x > 1, Y > 1 with Y cubed <= x, prove the explicit global bound F2(x) < 5 sqrt(x) / log x for all x >= 2, and construct for all x >= exp(16) pairwise disjoint even shifted-semiprime fibers satisfying corridor bounds, cyclotomic log-sum bounds, Brun--Titchmarsh inequalities for moduli in R0 union S0, and the global count bound while exceeding sqrt(x) / (120 (log x) squared). For 0 < eps < 1/2 under a power-saving Kummer-sparsity hypothesis KS(eps), Rankin's method and the transfer law yield S2(x), P2(x) <= x times L(x) to the minus (1 - eps) for large x. Under a smooth-shifted-prime hypothesis SP from OpenAI's September 2026 preprint (taken as a theorem parameter), for every eps > 0 and large x we prove S2(x) >= x to the (1 - eps), and for any 0 < B0 <= 1/2 combining SP with the Alford--Granville--Pomerance Prachar input for all 0 < B < B0 adapts AGP Theorem 4.1 via Olson's p-group theorem to give C(x) >= x to the (B0 - eps) (yielding B0 = 5/12 without GRH and B0 = 1/2 under Dirichlet GRH). Finally, averaged fiber sparsity FS(theta) with 0 < theta <= 1/3 gives F2(x) = O(x to the 1/4) (closing Murty--Srinivasan), and Erdos's 1976 conjecture gives F2(x) = O(x to the eps) for every eps > 0.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+For an odd integer $n \ge 1$, let $l_2(n) := \ord_n(2)$ be the multiplicative order of $2$ modulo $n$ (with $l_2(1) = 1$, matching $\ord_{(\Z/1\Z)}(2) = 1$). Define the odd-integer and prime reciprocal order sums
+\[
+  S_2(x) := \sum_{\substack{1 \le n \le x \\ n\ \mathrm{odd}}} \frac{1}{l_2(n)},
+  \qquad
+  F_2(x) := \sum_{\substack{3 \le p \le x \\ p\ \mathrm{prime}}} \frac{1}{l_2(p)}.
+\]
+(Note that $S_2(x)$ sums over all odd positive integers up to $x$, including $n = 1$ and all odd primes.) A \emph{base-$2$ pseudoprime} is an odd composite integer $n$ satisfying $2^{n-1} \equiv 1 \pmod{n}$ (equivalently $l_2(n) \mid n - 1$); a \emph{Carmichael number} is a composite integer $n$ satisfying $a^{n-1} \equiv 1 \pmod{n}$ for every integer $a$ coprime to $n$. Let $P_2(x)$ and $C(x)$ count the base-$2$ pseudoprimes and Carmichael numbers in $[2, x]$, respectively, and set
+\[
+  L(x) := \exp\!\left(\frac{\log x \cdot \log_3 x}{\log_2 x}\right),
+\]
+where $\log_1 x := \log x$ and $\log_{k+1} x := \log(\log_k x)$. For each integer $d \ge 1$ and real $I \ge 1$, let $\mathcal{F}_d := \{q \in \PP : q \ge 3,\; l_2(q) = d\}$ be the order-$d$ prime fiber, write $\omega_2^*(d) := \#\mathcal{F}_d$, and for every prime $q \in \mathcal{F}_d$ write $q = i_q d + 1$ with residual index $i_q = (q - 1)/d$, setting
+\[
+  \pi_2^*(d; I) := \#\{q \in \mathcal{F}_d : q \le I d + 1\} = \#\{q \in \mathcal{F}_d : i_q \le I\}.
+\]
+Let $P^+(m)$ denote the largest prime factor of an integer $m \ge 2$ (with $P^+(1) := 1$).
+
+\paragraph{\textbf{Notation and conventions.}}
+Throughout, $\PP$ denotes the set of prime numbers, $\varphi(n)$ is Euler's totient function, $\pi(t) := \#\{p \in \PP : p \le t\}$ is the prime-counting function, $\pi(y; d, a) := \#\{p \in \PP : p \le y,\; p \equiv a \pmod{d}\}$, $\Lambda(n)$ is the von Mangoldt function ($\Lambda(p^k) = \log p$ for prime powers $p^k$ with $k \ge 1$, and $0$ otherwise), and $\omega(m) := \#\{p \in \PP : p \mid m\}$ is the number of distinct prime divisors of $m$ (distinct from the order-fiber count $\omega_2^*(d)$). For general integer bases $a$ with $|a| \ge 2$, $S_a(x) := \sum_{n \le x,\, \gcd(n, a) = 1} 1/\ord_n(a)$. We use standard Landau--Vinogradov asymptotic notation $O_\varepsilon(\cdot)$, $\ll$, $\asymp$, and $o(1)$ as $x \to \infty$ (with subscripts indicating parameter dependence). Recall that \emph{Artin's primitive root conjecture for base~$2$} asserts that $l_2(p) = p - 1$ for infinitely many primes $p$, and \emph{Dirichlet GRH} denotes the Generalized Riemann Hypothesis for all Dirichlet $L$-functions.
+
+\paragraph{\textbf{Classical context and theorem-by-theorem provenance.}}
+Three interconnected themes organize this work:
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Upper bounds on $S_2(x)$ and $P_2(x)$:} Pomerance~\cite{Pom81} proved $P_2(x) \le x\,L(x)^{-1/2}$ for large $x$, conjectured $P_2(x) = x\,L(x)^{-1+o(1)}$ and $N_m(x) := \#\{n \le x : n\text{ odd},\, l_2(n) = m\} \le x\,L(x)^{-1+o(1)}$, and remarked~\cite[p.~590]{Pom81} that an improved estimate for $\sum_{l_2(p)=d} p^{-c}$ would strengthen his exponent. Kim~\cite{Kim16} established $S_2(x) \le x\,L(x)^{-1/2+o(1)}$ without unproved hypotheses, Li and Pomerance~\cite{LiPom25} refined pseudoprime bounds, and Pollack~\cite{Pol26} studied small values of Carmichael's $\lambda$-function alongside Erd\H{o}s's 1976 order-fiber conjecture~\cite{Erdos76} (cf.\ also~\cite{ErdosPomerance85,KurlbergPomerance13}). In September 2026, J.~Perrenet~\cite{Per26} obtained an explicit half-exponent bound $S_a(x) \le x\,L(x)^{-1/2}$, proved the sharpened \emph{exponent-lossless} (preserving the subexponential $L(x)$ exponent up to logarithmic factors) $S_2 \to P_2$ transfer inequality formalized below as Theorem~\ref{thm:transfer}, and diagnosed the linear fiber bound $\omega_2^*(d) < d$ as the obstacle behind the $1/2$ exponent wall.
+  \item \emph{Lower bounds on $S_2(x)$ and $C(x)$:} Alford, Granville, and Pomerance~\cite{AGP94} proved $C(x) \ge x^{2/7}$ and, more generally, \cite[Theorem~4.1]{AGP94}: $C(x) > x^{EB - \varepsilon}$ for every positive-density smooth-shifted-prime exponent $E \in \mathcal{E}$ and level of distribution $B \in \mathcal{B}$, using finite abelian zero-sum bounds~\cite{vEBK69,Meshulam90}, Proposition~1.2, and their Prachar prime-divisor theorem~\cite[Theorem~3.1]{AGP94} at $B < 5/12$~\cite[Theorem~2.1]{AGP94} (and $B < 1/2$ under Dirichlet GRH~\cite{MV07}). Without unproved hypotheses, Harman~\cite{Harman08} improved the Carmichael exponent to $0.333367$ and Lichtman~\cite{Lichtman22} improved it to $0.3389$. A September 24, 2026 preprint by OpenAI~\cite{OpenAI26} announced a proof of the smooth-shifted-prime estimate stated below as Hypothesis~$\mathrm{SP}$. Because~\cite{OpenAI26} has not undergone independent human peer review and is not formalized inside this repository, we treat $\mathrm{SP}$ strictly as an explicit theorem parameter (zero custom axioms).
+  \item \emph{The prime reciprocal order sum $F_2(x)$ and Artin's conjecture:} Hooley~\cite{Hooley67} proved Artin's primitive root conjecture under GRH for Kummer extensions (see Moree~\cite{Moree12} for a survey). Murty and Srinivasan~\cite[Theorem~4(ii)]{MS87} proved that $F_2(x) = O(x^{1/4})$ implies Artin's conjecture for base~$2$ (see also Pappalardi~\cite{Pappalardi95}), while noting the elementary $O(\sqrt{x})$ scale; Erd\H{o}s~\cite{Erdos76} proved $\omega_2^*(d) \le (\frac{1}{2} + o(1))\frac{d\log 2}{\log d}$. Breaking the $O(\sqrt{x}/\log x)$ scale for $F_2(x)$ remains open even under GRH.
+\end{enumerate}
+
+\paragraph{\textbf{Scope and formalization overview.}}
+This paper does \emph{not} resolve Artin's conjecture for base~$2$, Pomerance's $P_2(x)$ conjecture, or Erd\H{o}s's 1976 order-fiber conjecture~\cite{Erdos76} without unproved hypotheses. Instead, we present seven theorems formalized in Lean~4 (\texttt{v4.35.0-rc2} and Mathlib) inside the standalone ancillary module \path{anc/PseudoprimesOrder2Core.lean} (203 private helpers and 7 public theorems, zero custom definitions in the public theorem statements, zero custom axioms): \textbf{three hypothesis-free theorems} (Theorems~\ref{thm:transfer}--\ref{thm:barrier}) and \textbf{four conditional implications} (Theorems~\ref{thm:ks-upper}--\ref{thm:fs-closure}). Exact attribution across the seven theorems is as follows:
+\begin{itemize}
+  \item \emph{Theorem~\ref{thm:transfer}} formalizes J.~Perrenet's~\cite{Per26} exponent-lossless sharpening of Pomerance's~\cite{Pom81} transfer inequality.
+  \item \emph{Theorem~\ref{thm:f2-global}} (by the author) formalizes an explicit global constant ($5$ for all $x \ge 2$) on the classical $O(\sqrt{x}/\log x)$ scale via elementary primorial bounds.
+  \item \emph{Theorem~\ref{thm:barrier}} (by the author) constructs a balanced-corridor shifted-semiprime barrier via elementary Chebyshev $30$-combination bounds (explicitly consisting of even integers $q = rs + 1$ with Brun--Titchmarsh verified on moduli in $R_0 \cup S_0$).
+  \item \emph{Theorems~\ref{thm:ks-upper} and~\ref{thm:sp-s2}} formalize the $\mathrm{KS}(\varepsilon)$ Rankin upgrade of Pomerance~\cite[p.~590]{Pom81} and the $\mathrm{SP}$-conditional smooth-product lower bound for $S_2(x)$, developed by the author within the joint problem framework with J.~Perrenet~\cite{Per26}.
+  \item \emph{Theorem~\ref{thm:sp-carmichael}} formalizes and adapts Alford, Granville, and Pomerance~\cite[Theorem~4.1]{AGP94} from positive-density shifted primes $\gamma_1(E)\pi(y)$ to Hypothesis~$\mathrm{SP}$'s weaker $X^{1-\eta}$ count on $(\lfloor 2X \rfloor, \lfloor 5X \rfloor]$, substituting a from-scratch Mathlib proof of John~E.~Olson's~\cite{Olson69} $p$-group Davenport theorem in $\mathbb{F}_r[G_r]$ for Meshulam's character bound.
+  \item \emph{Theorem~\ref{thm:fs-closure}} (by the author) formalizes the averaged fiber-sparsity closure $\mathrm{FS}(\theta)$ ($0 < \theta \le 1/3$) and Erd\H{o}s-conjecture power saving for $F_2(x)$.
+\end{itemize}
+Novelty is scoped strictly relative to the cited references~\cite{Ran38,Hooley67,Olson69,Erdos76,Pom81,ErdosPomerance85,MS87,AGP94,Pappalardi95,Harman08,Moree12,KurlbergPomerance13,Kim16,Lichtman22,LiPom25,Pol26,Per26,OpenAI26}; wider literature priority outside the cited references is unknown. Figure~\ref{fig:architecture} depicts the logical dependency structure across the seven formalized theorems and the remaining open frontier.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, align=center, font=\footnotesize, inner sep=5pt, text width=3.65cm},
+  widebox/.style={draw, rounded corners=3pt, align=center, font=\footnotesize, inner sep=5pt, text width=11.4cm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}
+]
+  \node[box, fill=blue!6] (t1) at (-4.1, 1.8)
+    {\textbf{Thm.~\ref{thm:transfer} (Hypothesis-Free)}\\Exponent-lossless transfer\\$S_2(t)/t \longrightarrow P_2(x)$};
+  \node[box, fill=blue!6] (t2) at (0, 1.8)
+    {\textbf{Thm.~\ref{thm:f2-global} (Hypothesis-Free)}\\Global prime sum\\$F_2(x) < 5\sqrt{x}/\log x$};
+  \node[box, fill=blue!6] (t3) at (4.1, 1.8)
+    {\textbf{Thm.~\ref{thm:barrier} (Hypothesis-Free)}\\Semiprime barrier ($x \ge e^{16}$)\\$\sum \#F_r/r > \frac{\sqrt{x}}{120(\log x)^2}$};
+
+  \node[box, fill=green!7] (t4) at (-4.1, -0.3)
+    {\textbf{Thm.~\ref{thm:ks-upper} (Under $\mathrm{KS}(\varepsilon)$)}\\Rankin + Thm.~\ref{thm:transfer}:\\$S_2(x), P_2(x) \le x L(x)^{-(1-\varepsilon)}$};
+  \node[box, fill=orange!8] (t5) at (0, -0.3)
+    {\textbf{Thm.~\ref{thm:sp-s2} (Under $\mathrm{SP}$)}\\Smooth-product lower bound\\$S_2(x) \ge x^{1-\varepsilon}$};
+  \node[box, fill=orange!8] (t6) at (4.1, -0.3)
+    {\textbf{Thm.~\ref{thm:sp-carmichael} ($\mathrm{SP}+\mathrm{AGP}(B_0)$)}\\AGP Thm.~4.1 + Olson:\\$C(x) \ge x^{B_0-\varepsilon}$ ($\frac{5}{12}$; $\frac{1}{2}$ GRH)};
+
+  \node[box, fill=purple!7, text width=8.2cm] (t7) at (0, -2.2)
+    {\textbf{Thm.~\ref{thm:fs-closure} (Under $\mathrm{FS}(\theta)$ with $0 < \theta \le 1/3$, or Erd\H{o}s's Conj.)}\\
+     $\mathrm{FS}(\theta) \Rightarrow F_2(x) \le C x^{1/4}$ (Artin for base $2$ via~\cite{MS87});\quad Erd\H{o}s $\Rightarrow F_2(x) \le B x^\varepsilon$};
+
+  \node[widebox, dashed, fill=gray!8] (open) at (0, -3.9)
+    {\textbf{Remaining Open Frontier (Without Unproved Hypotheses)}\\
+     Proving $\mathrm{KS}(\varepsilon)$, $\mathrm{FS}(1/3)$, $F_2(x) = O(x^{1/4})$, $P_2(x) \le x L(x)^{-1+o(1)}$, or formalizing $\mathrm{SP}$};
+
+  \draw[arr] (t1) -- (t4);
+  \draw[arr, dashed] (t2) -- (t3);
+  \draw[arr, dashed] (t3) -- (t7);
+  \draw[arr, dashed] (t5) -- (t4);
+  \draw[arr, dashed] (t4) -- (open);
+  \draw[arr, dashed] (t6) -- (open);
+  \draw[arr, dashed] (t7) -- (open);
+\end{tikzpicture}
+\caption{Logical architecture of the seven formalized theorems (solid arrow: internal Lean invocation of Theorem~\ref{thm:transfer} inside Theorem~\ref{thm:ks-upper}; dashed arrows: conceptual links between explicit bounds, $S_2$ sandwiching, conditional closure, and the remaining open frontier).}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Statement of Main Theorems}\label{subsec:statements}
+
+We first record the three hypothesis-free results (Theorems~\ref{thm:transfer}--\ref{thm:barrier}).
+
+\begin{theorem}[Exponent-Lossless Transfer Inequality from $S_2$ to $P_2$ {\cite{Per26}}]\label{thm:transfer}
+For all real numbers $x > 1$ and $Y > 1$ satisfying $Y^3 \le x$,
+\[
+  P_2(x) \le (3 + \log x)\,\frac{x}{Y}
+  + (1 + 2\log Y)\,x \sup_{x/Y^3 \le t \le x/Y} \frac{S_2(t)}{t}.
+\]
+\end{theorem}
+
+\begin{theorem}[Explicit Global Prime Reciprocal Order Bound]\label{thm:f2-global}
+For every real number $x \ge 2$,
+\[
+  F_2(x) = \sum_{\substack{3 \le p \le x \\ p\ \mathrm{prime}}} \frac{1}{l_2(p)}
+  < \frac{5\sqrt{x}}{\log x}.
+\]
+\end{theorem}
+
+\begin{theorem}[Balanced-Corridor Shifted-Semiprime Relativization Barrier]\label{thm:barrier}
+For every real number $x \ge e^{16}$, there exist nonempty finite sets of primes
+\[
+  R_0 \subset \left(\tfrac{1}{2}x^{1/2},\, \tfrac{7}{10}x^{1/2}\right],
+  \qquad
+  S_0 \subset \left(\tfrac{7}{10}x^{1/2},\, x^{1/2}\right],
+\]
+such that the shifted-semiprime integer fibers $F_r := \{r s + 1 : s \in S_0\}$ ($r \in R_0$; note that every $q = rs + 1$ is even) and their union $U := \bigcup_{r \in R_0} F_r$ simultaneously satisfy:
+\begin{enumerate}[label=(\roman*)]
+  \item the sets $\{F_r\}_{r \in R_0}$ are pairwise disjoint, and every $q \in F_r$ ($r \in R_0$) satisfies $x^{1/2} < q \le x$;
+  \item \emph{(cyclotomic log-sum inequality)} $\sum_{q \in F_r} \log q < r\log 2$ for every $r \in R_0$;
+  \item \emph{(order-progression Brun--Titchmarsh~\cite{MV73}, moduli in $R_0$)} $\#\{q \in F_r : q \le z\} < \frac{2z}{\varphi(r)\log(z/r)}$ for every $r \in R_0$ and every real $z > r$;
+  \item \emph{(index-progression Brun--Titchmarsh, moduli in $S_0$)} $\#\{q \in U : q \le z,\; q \equiv 1 \pmod{s}\} < \frac{2z}{\varphi(s)\log(z/s)}$ for every $s \in S_0$ and every real $z > s$;
+  \item \emph{(global count and barrier lower bound)} $\#U < \frac{x}{\log x}$, yet
+  \[
+    \sum_{r \in R_0} \frac{\#F_r}{r} > \frac{x^{1/2}}{120\,(\log x)^2}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+We next state the explicit hypotheses entering our four conditional implications (Theorems~\ref{thm:ks-upper}--\ref{thm:fs-closure}). Every hypothesis below is passed explicitly as a parameter in Lean~4 rather than postulated as an axiom.
+
+\begin{hypKS}
+For a fixed $0 < \varepsilon < \frac{1}{2}$, there exists an integer $d_{\mathrm{KS}} \in \N$ such that $\pi_2^*(d; I) \le I^{1-\varepsilon}$ for all integers $d \ge d_{\mathrm{KS}}$ and all real $I \ge d^{\varepsilon}$.
+\end{hypKS}
+
+\begin{hypSP}[{\cite[Theorem~1.2]{OpenAI26}}]
+For every $0 < \delta < \frac{1}{4}$ and every $\eta > 0$, there exists $X_0 \in \R$ such that for all real $X \ge X_0$,
+\[
+  \#\big\{p \in (\lfloor 2X \rfloor, \lfloor 5X \rfloor] : p\text{ prime and } \forall q \mid p - 1 \text{ prime},\; q \le \lfloor X^{\delta} \rfloor\big\} \ge X^{1-\eta}.
+\]
+\end{hypSP}
+
+\begin{hypAGP}[{\cite[Theorem~3.1]{AGP94}}]
+For a fixed real $0 < B_0 \le \frac{1}{2}$, for every real $0 < B < B_0$ there exist $x_3 \in \R$ and $D_B \in \N$ such that whenever $z \ge x_3$ and $M \ge 1$ is a squarefree integer with every prime factor $q \mid M$ satisfying $q \le z^{(1-B)/2}$ and $\sum_{q \mid M} 1/q < (1 - B)/32$, there exists an integer $k$ with $1 \le k \le z^{1-B}$ and $\gcd(k, M) = 1$ such that
+\[
+  \#\{d \mid M : d k + 1 \le z,\; d k + 1\text{ prime}\}
+  \ge \frac{2^{-D_B - 2}}{\log z}\,\#\{d \mid M : 1 \le d \le z^{B}\}.
+\]
+\end{hypAGP}
+
+\begin{hypFS}
+For fixed real $\theta > 0$ and $C_\theta > 0$, $\sum_{1 \le d \le \lfloor Y \rfloor} \omega_2^*(d) \le C_\theta\,Y^{1+\theta}$ for all real $Y \ge 2$.
+\end{hypFS}
+
+\begin{conjErdos}[{\cite[p.~159]{Erdos76}}]
+For every $\varepsilon' > 0$, there exists $C_{\varepsilon'} > 0$ such that $\omega_2^*(d) \le C_{\varepsilon'}\,d^{\varepsilon'}$ for all integers $d \ge 1$.
+\end{conjErdos}
+
+\begin{theorem}[Conditional Kummer-Sparsity Upper Bounds]\label{thm:ks-upper}
+Let $0 < \varepsilon < \frac{1}{2}$ and assume $\mathrm{KS}(\varepsilon)$. Then there exists $x_0 \in \R$ such that for all real $x \ge x_0$,
+\[
+  S_2(x) \le x\,L(x)^{-(1-\varepsilon)}
+  \qquad\text{and}\qquad
+  P_2(x) \le x\,L(x)^{-(1-\varepsilon)}.
+\]
+\end{theorem}
+
+\begin{theorem}[Conditional Smooth-Shifted-Primes Lower Bound for $S_2(x)$]\label{thm:sp-s2}
+Assume Hypothesis~$\mathrm{SP}$. Then for every $\varepsilon > 0$ there exists $x_0 \in \R$ such that for all real $x \ge x_0$,
+\[
+  S_2(x) \ge x^{1-\varepsilon}.
+\]
+\end{theorem}
+
+\begin{theorem}[Conditional Carmichael Number Lower Bound Adapting {\cite[Theorem~4.1]{AGP94}}]\label{thm:sp-carmichael}
+Let $0 < B_0 \le \frac{1}{2}$, and assume both Hypothesis~$\mathrm{SP}$ and Hypothesis~$\mathrm{AGP}(B_0)$. Then for every $\varepsilon > 0$ there exists $x_0 \in \R$ such that for all real $x \ge x_0$,
+\[
+  C(x) \ge x^{B_0 - \varepsilon}.
+\]
+\end{theorem}
+
+\begin{theorem}[Conditional Closure of $F_2(x)$ under Fiber Sparsity]\label{thm:fs-closure}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item For every $\theta \in (0, \frac{1}{3}]$ and $C_\theta > 0$, if Hypothesis~$\mathrm{FS}(\theta)$ holds with constant $C_\theta$, then there exists $C > 0$ such that $F_2(x) \le C\,x^{1/4}$ for all real $x \ge 2$.
+  \item If Erd\H{o}s's Order-Fiber Conjecture holds, then for every $\varepsilon > 0$ there exists $B > 0$ such that $F_2(x) \le B\,x^{\varepsilon}$ for all real $x \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Literature Instantiations, Scope Calibrations, and Informal Corollaries]\label{rem:instantiations}
+The following standard deductions and scope clarifications are noted as prose remarks (not separately exported in \path{anc/PseudoprimesOrder2Core.lean}):
+\begin{itemize}
+  \item In Theorem~\ref{thm:ks-upper}, the proof internally establishes the uniform bound $N_m(x) \le x\,L(x)^{-\kappa + o(1)}$ for every $m \ge 1$ and $\kappa \in (1-\varepsilon, 1/(1+\varepsilon))$. Moreover, Erd\H{o}s's Order-Fiber Conjecture implies $\mathrm{KS}(\varepsilon)$ for every $0 < \varepsilon < \frac{1}{2}$ (taking $\varepsilon' = \varepsilon/2$ gives $\pi_2^*(d; I) \le \omega_2^*(d) \le C_{\varepsilon'} d^{\varepsilon/2} \le d^{\varepsilon(1-\varepsilon)} \le I^{1-\varepsilon}$ for large $d$ and $I \ge d^\varepsilon$).
+  \item In Theorem~\ref{thm:sp-s2}, every constructed product $n_T$ has $l_2(n_T) \mid M$, so by the pigeonhole principle over the at most $M$ divisors of $M$ there exists $m \mid M$ with $N_m(x) \ge \binom{|\mathcal{P}|}{j}/M \ge x^{1-\varepsilon}$. Combining Theorems~\ref{thm:ks-upper} and~\ref{thm:sp-s2} sandwiches $x^{1-\varepsilon} \le S_2(x) \le x\,L(x)^{-(1-\varepsilon)}$.
+  \item In Theorem~\ref{thm:sp-carmichael}, Alford, Granville, and Pomerance~\cite[Theorems~2.1 and~3.1]{AGP94} establish Hypothesis~$\mathrm{AGP}(5/12)$ without GRH, and under Dirichlet GRH standard effective error terms for $\pi(y; d, a)$ yield Hypothesis~$\mathrm{AGP}(1/2)$~\cite[Introduction]{AGP94,MV07}. Since every Carmichael number is odd and satisfies $2^{n-1} \equiv 1 \pmod{n}$, we have $P_2(x) \ge C(x)$, so $\mathrm{SP}$ yields $P_2(x) \ge C(x) \ge x^{5/12 - \varepsilon}$ (comparing against $2/7$ in~\cite{AGP94}, $0.333367$ in~\cite{Harman08}, and the current record $0.3389$ without unproved hypotheses in Lichtman~\cite{Lichtman22}) and $\mathrm{SP} + \mathrm{GRH}$ yields $P_2(x) \ge C(x) \ge x^{1/2 - \varepsilon}$.
+  \item \emph{Precise barrier scope of Theorem~\ref{thm:barrier}:} The intervals $R_0 \subset (\frac{1}{2}x^{1/2}, \frac{7}{10}x^{1/2}]$ and $S_0 \subset (\frac{7}{10}x^{1/2}, x^{1/2}]$ automatically satisfy $x^{1/4} < r \le x^{3/4}/\log x$ and $x^{1/4} < s < x^{3/4}$ for $x \ge e^{16}$ (since $e^4/16 > 3.4 > 0.7$). However, because every $r \in R_0$ and $s \in S_0$ is an odd prime ($> 1490$), every element $q = rs + 1 \in U$ is an \emph{even} shifted semiprime (not prime and not odd), and axioms (iii)--(iv) verify Brun--Titchmarsh specifically for moduli in $R_0 \cup S_0$ ($\asymp \sqrt{x}$) rather than small moduli. (Replacing $rs + 1$ with $2rs + 1$ on rescaled corridors would restore oddness, though small-modulus constraints such as divisibility by~$3$ would still fall outside the model.) Thus Theorem~\ref{thm:barrier} is scoped specifically to arguments using only axioms (i)--(iv) for moduli in $R_0 \cup S_0$ together with $\#U < x/\log x$, barring improvement beyond $\sqrt{x}/(120(\log x)^2)$ (leaving a $\log x$ gap below Theorem~\ref{thm:f2-global}'s $5\sqrt{x}/\log x$).
+  \item In Theorem~\ref{thm:fs-closure}(a), applying Murty and Srinivasan~\cite[Theorem~4(ii)]{MS87} at the non-square base $a = 2$ deduces Artin's primitive root conjecture for base~$2$ from $\mathrm{FS}(\theta)$ ($0 < \theta \le 1/3$) alone without GRH. Moreover, choosing $Y = x^{1/(1+\theta)}$ instead of $Y = x^{3/4}$ in Section~\ref{sec:closure} sharpens the conclusion to $F_2(x) \ll_{\theta, C_\theta} x^{\theta/(1+\theta)}$ for $0 < \theta < 1/3$.
+\end{itemize}
+\end{remark}
+
+\section{Hypothesis-Free Bounds and the Semiprime Relativization Barrier}\label{sec:hyp-free}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:transfer}}{Theorem 1.1} (Exponent-Lossless Transfer Inequality)}
+
+We begin with the elementary fiber bound used throughout Sections~\ref{sec:hyp-free} and~\ref{sec:closure}.
+
+\begin{lemma}[Order-Fiber Bound]\label{lem:fiber-basic}
+For every integer $d \ge 2$, every prime $q \in \mathcal{F}_d$ satisfies $q \ge 3$ and $q \mid 2^d - 1$. Consequently $\prod_{q \in \mathcal{F}_d} q \mid 2^d - 1$, $3^{\omega_2^*(d)} \le 2^d - 1$, $\omega_2^*(d) < d$, and $\sum_{q \in \mathcal{F}_d} \log q < d\log 2$. Moreover $\omega_2^*(1) = 0$.
+\end{lemma}
+
+\begin{proof}
+No odd prime divides $2^1 - 1 = 1$, so $\omega_2^*(1) = 0$. For $d \ge 2$, distinct primes $q \in \mathcal{F}_d$ are pairwise coprime divisors of $2^d - 1$, hence their product divides $2^d - 1 < 2^d$. Taking logarithms gives $\sum_{q \in \mathcal{F}_d} \log q < d\log 2$, while $q \ge 3$ gives $3^{\omega_2^*(d)} \le 2^d - 1 < 3^d$, so $\omega_2^*(d) < d$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:transfer}]
+Let $x > 1$ and $Y > 1$ with $Y^3 \le x$. Suppose $n \le x$ is an odd composite base-$2$ pseudoprime and $d \ge 3$ is an odd divisor of $n$. Then $l_2(d) \mid l_2(n) \mid n - 1$, so $n \equiv 0 \pmod{d}$ and $n \equiv 1 \pmod{l_2(d)}$. In particular $\gcd(d, l_2(d)) = 1$, so $n$ lies in a unique residue class modulo $d\,l_2(d)$. Therefore at most $1 + x/(d\,l_2(d))$ base-$2$ pseudoprimes $n \le x$ are divisible by $d$. When $d = p \ge 3$ is prime, $p$ itself lies in this residue class and is not composite, so at most $x/(p\,l_2(p))$ pseudoprimes $n \le x$ are divisible by $p$.
+
+Partition the base-$2$ pseudoprimes $n \le x$ into four classes:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{$n \le x/Y$:} at most $\lfloor x/Y \rfloor \le x/Y$ integers.
+  \item \emph{$n$ has a prime factor $p > Y^2$ with $l_2(p) \le Y$:} grouping by $d = l_2(p) \in [2, \lfloor Y \rfloor]$ and using Lemma~\ref{lem:fiber-basic} ($\omega_2^*(d) < d$) gives at most
+  \[
+    \sum_{2 \le d \le Y} \sum_{\substack{l_2(p)=d \\ p > Y^2}} \frac{x}{p\,d}
+    \le \sum_{2 \le d \le Y} \omega_2^*(d)\,\frac{x}{Y^2 d}
+    \le \sum_{2 \le d \le Y} \frac{x}{Y^2}
+    \le \frac{x}{Y}.
+  \]
+  \item \emph{$n$ has a prime factor $p$ with $l_2(p) > Y$:} each odd prime $p \le x$ with $l_2(p) > Y$ contributes at most $x/(p Y)$, so the class size is at most
+  \[
+    \frac{x}{Y} \sum_{3 \le k \le \lfloor x \rfloor} \frac{1}{k}
+    \le (\log x)\,\frac{x}{Y}.
+  \]
+  Indeed, if $\lfloor x \rfloor < 3$ (in particular when $1 < x < 2$) the sum is empty and $0 < \log x$; if $\lfloor x \rfloor \ge 3$, then $1/(k+1) \le \log(k+1) - \log k$ for $k \ge 2$ telescopes to $\sum_{k=3}^{\lfloor x \rfloor} 1/k \le \log\lfloor x \rfloor - \log 2 < \log x$.
+  \item \emph{All remaining $n$:} then $n > x/Y$ and every prime factor of $n$ is at most $Y^2$. Multiplying the prime factors of $n$ (with multiplicity) one by one and stopping at the first prefix product $d$ exceeding $x/Y^3$ yields an odd divisor $d \mid n$ with $x/Y^3 < d \le (x/Y^3)\cdot Y^2 = x/Y$; since $x/Y^3 \ge 1$ and $d > x/Y^3$ is an odd integer, we have $d \ge 3$. Summing $1 + x/(d\,l_2(d))$ over odd $d \in (\lfloor x/Y^3 \rfloor, \lfloor x/Y \rfloor]$ gives at most $x/Y$ from the constant terms plus $x \sum_{D_1 < d \le D_2,\, d\text{ odd}} 1/(d\,l_2(d))$, where $D_1 := \lfloor x/Y^3 \rfloor \ge 1$ and $D_2 := \lfloor x/Y \rfloor$. Set $M := \sup_{x/Y^3 \le t \le x/Y} S_2(t)/t$ (bounded and nonnegative). If $D_2 = D_1$, the sum over $D_1 < d \le D_2$ is empty and $0 \le (1 + 2\log Y)M$. Otherwise $D_2 \ge D_1 + 1$, so every integer $d \in [D_1 + 1, D_2]$ (in particular $D_2$) lies in $[x/Y^3, x/Y]$, whence $S_2(d)/d \le M$, and discrete Abel summation gives
+  \[
+    \sum_{D_1 < d \le D_2} \frac{S_2(d) - S_2(d - 1)}{d}
+    \le \frac{S_2(D_2)}{D_2} + \sum_{d = D_1 + 1}^{D_2 - 1} \frac{S_2(d)}{d(d + 1)}
+    \le M + M \sum_{d = D_1 + 1}^{D_2 - 1} \frac{1}{d + 1}
+    \le (1 + 2\log Y)\,M,
+  \]
+  because
+  \[
+    \sum_{d = D_1 + 1}^{D_2 - 1} \frac{1}{d + 1}
+    \le \log\!\left(\frac{D_2}{D_1 + 1}\right)
+    \le \log\!\left(\frac{x/Y}{x/Y^3}\right)
+    = 2\log Y.
+  \]
+\end{enumerate}
+Summing the four classes yields $(1 + 1 + \log x + 1)(x/Y) + (1 + 2\log Y) x M$, proving Theorem~\ref{thm:transfer}.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:f2-global}}{Theorem 1.2} (Elementary Global Bound on \texorpdfstring{$F_2(x)$}{F2(x)})}
+
+Our proof of $F_2(x) < 5\sqrt{x}/\log x$ uses only elementary primorial bounds ($\prod_{p \le N} p \le 4^N$, proved by induction via central binomial coefficients $\binom{2m+1}{m} < 4^m$) rather than external prime-counting tables.
+
+\begin{proof}[Proof of Theorem~\ref{thm:f2-global}]
+We split $x \ge 2$ into three ranges, mirroring \path{anc/PseudoprimesOrder2Core.lean} (\texttt{c8\_F2\_small\_lt} and \texttt{c6\_F2\_large}).
+
+\smallskip\noindent\emph{Case 1: $2 \le x < 64$.}
+Every odd prime $p \ge 2^k$ satisfies $l_2(p) \ge k + 1$ (since $p \mid 2^{l_2(p)} - 1 < 2^{l_2(p)}$). Grouping the odd primes in $[3, 63]$ into dyadic intervals $[2^k, 2^{k+1})$ ($1 \le k \le 5$) yields
+\[
+  F_2(x) \le F_2(63) \le \frac{23}{6} = 3.833\ldots
+\]
+Meanwhile $g(x) := \sqrt{x}/\log x$ attains its global minimum on $(1, \infty)$ at $x = e^2$, where $5 g(e^2) = 5e/2 > 6.79 > 23/6$, proving $F_2(x) < 5\sqrt{x}/\log x$ on $[2, 64)$.
+
+\smallskip\noindent\emph{Case 2: $64 \le x < 4096$.}
+Set $N := \lfloor x \rfloor \ge 64$. Every prime $p \in [65, N]$ is coprime to $6$ (leaving at most $2$ residues modulo $6$), so $\#\{p \in [65, N] : p\text{ prime}\} \le N/3 \le x/3$. Split the odd primes $p \in [65, N]$ at $l_2(p) \le \lfloor\sqrt{2x}\rfloor$ versus $l_2(p) > \lfloor\sqrt{2x}\rfloor$:
+\begin{itemize}
+  \item Every prime $p \ge 65 > 2^6$ satisfies $l_2(p) \ge 7$. By Lemma~\ref{lem:fiber-basic}, $\sum_{q \in \mathcal{F}_d} \log q < d\log 2$, so each fiber contains at most $\#\{p \in \mathcal{F}_d : p > 64\} \le \frac{d\log 2}{\log 64} = \frac{d}{6}$ primes exceeding $64$. Summing over $7 \le d \le \lfloor\sqrt{2x}\rfloor$ gives
+  \[
+    \sum_{\substack{65 \le p \le x \\ l_2(p) \le \lfloor\sqrt{2x}\rfloor}} \frac{1}{l_2(p)}
+    \le \sum_{d = 7}^{\lfloor\sqrt{2x}\rfloor} \frac{1}{6}
+    = \frac{\lfloor\sqrt{2x}\rfloor - 6}{6}
+    \le \frac{\sqrt{2}}{6}\sqrt{x} - 1.
+  \]
+  \item Every prime $p \in [65, x]$ with $l_2(p) > \lfloor\sqrt{2x}\rfloor$ has $l_2(p) > \sqrt{2x}$, so at most $x/3$ such primes contribute at most $(x/3)/\sqrt{2x} = \frac{\sqrt{2}}{6}\sqrt{x}$.
+\end{itemize}
+Adding $F_2(63) \le \frac{23}{6}$ to the two groups (with $\frac{23}{6} - 1 = \frac{17}{6}$) gives
+\[
+  F_2(x) \le \frac{17}{6} + \frac{\sqrt{2}}{3}\sqrt{x}.
+\]
+To verify $\frac{17}{6} + \frac{\sqrt{2}}{3}\sqrt{x} < \frac{5\sqrt{x}}{\log x}$ on $[64, 4096)$, split into three subintervals (as in \texttt{c8\_F2\_small\_lt}):
+\begin{itemize}
+  \item on $[64, 256]$, $\sqrt{x} \ge 8$ and $\log x \le 8\log 2 < 5.5456$, so $(\frac{17}{6} + \frac{\sqrt{2}}{3}\sqrt{x})\log x < 5\sqrt{x}$ (with margin $> 3.37$ at $\sqrt{x} = 8$);
+  \item on $(256, 1024]$, $\sqrt{x} \ge 16$ and $\log x \le 10\log 2 < 6.932$, giving margin $> 8.07$;
+  \item on $(1024, 4096)$, $\sqrt{x} \ge 32$ and $\log x \le 12\log 2 < 8.3184$, giving margin $> 10.94$.
+\end{itemize}
+
+\smallskip\noindent\emph{Case 3: $x \ge 4096$.}
+From $\prod_{p \le N} p \le 4^N$, splitting odd primes at $x^{3/4}$ (at most $x^{3/4}/2$ odd integers below $x^{3/4}$, and each prime above $x^{3/4}$ contributing at least $\frac{3}{4}\log x$ to $\log\prod_{p \le x} p \le x\log 4$) gives $\pi_{\mathrm{odd}}(x) \le \frac{1}{2}x^{3/4} + \frac{8\log 2}{3}\frac{x}{\log x}$. Partition odd primes $p \le x$ using $y := x^{3/8}$ and $M := \lfloor \sqrt{x} \rfloor$:
+\begin{itemize}
+  \item $p \le y$: at most $y/2$ odd integers, each with $l_2(p) \ge 2$, contributing at most $x^{3/8}/4$;
+  \item $p > y$ and $l_2(p) \le M$: by Lemma~\ref{lem:fiber-basic}, each fiber $\mathcal{F}_d$ contains at most $\frac{d\log 2}{\log y} = \frac{8\log 2}{3}\frac{d}{\log x}$ primes exceeding $y$, so summing $1/d$ over $1 \le d \le M$ gives at most $\frac{8\log 2}{3}\frac{\sqrt{x}}{\log x}$;
+  \item $p > y$ and $l_2(p) > M$: each prime contributes $< x^{-1/2}$, and $\pi_{\mathrm{odd}}(x)$ gives at most $\frac{1}{2}x^{1/4} + \frac{8\log 2}{3}\frac{\sqrt{x}}{\log x}$.
+\end{itemize}
+Summing the three contributions gives
+\[
+  F_2(x) \le \frac{x^{3/8}}{4} + \frac{x^{1/4}}{2} + \frac{16\log 2}{3}\,\frac{\sqrt{x}}{\log x}
+  < \frac{5\sqrt{x}}{\log x}.
+\]
+Indeed, since $\log u \le u/e$ applied at $u = x^{1/8} \ge 4096^{1/8} = 2^{3/2}$ gives $\log x \le \frac{8}{e} x^{1/8}$, we have
+\[
+  \left(\frac{1}{4} x^{-1/8} + \frac{1}{2} x^{-1/4}\right)\log x
+  \le \frac{2}{e} + \frac{4}{e\,x^{1/8}}
+  \le \frac{2}{e} + \frac{4}{e \cdot 2^{3/2}}
+  < 1.2561
+  < 1.3032
+  < 5 - \frac{16\log 2}{3}
+\]
+for every $x \ge 4096$ (equivalently, \texttt{c5\_F2\_large\_scale} verifies this via the tangent bound $\log x = 16\log w \le 8w - 4.909$ at $w = x^{1/16} \ge 2^{3/4}$).
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:barrier}}{Theorem 1.3} (Balanced-Corridor Semiprime Barrier)}
+
+To make Theorem~\ref{thm:barrier} completely self-contained in Lean~4 (avoiding external prime-counting tables such as~\cite{RS62}), we first derive explicit Chebyshev prime-counting bounds on $(\frac{1}{2}y, \frac{7}{10}y]$ and $(\frac{7}{10}y, y]$ via Chebyshev's $30$-combination identity.
+
+\begin{lemma}[Explicit Chebyshev Bounds and Prime Supply]\label{lem:chebyshev-corridor}
+Let $\psi(N) := \sum_{d=1}^{N} \Lambda(d)$ denote Chebyshev's function. Then:
+\begin{enumerate}[label=(\alph*)]
+  \item $\psi(N) \le 1.106\,N + \frac{3}{5}(\log N)^2 + 6$ for all integers $N \ge 1$, and $\psi(N) \ge 0.9212\,N - 2\log N - 3$ for all integers $N \ge 30$.
+  \item For every real $y \ge e^8$, each of the two prime intervals $(\frac{1}{2}y, \frac{7}{10}y]$ and $(\frac{7}{10}y, y]$ contains at least $\frac{y}{24\log y}$ primes.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $T(N) := \sum_{k=1}^{N} \log k = \sum_{d=1}^{N} \Lambda(d)\lfloor N/d \rfloor$ and Chebyshev's $30$-combination
+\[
+  U(N) := T(N) - T(\lfloor N/2 \rfloor) - T(\lfloor N/3 \rfloor) - T(\lfloor N/5 \rfloor) + T(\lfloor N/30 \rfloor).
+\]
+For every integer $m \ge 1$, the weight $w(m) := m - \lfloor m/2 \rfloor - \lfloor m/3 \rfloor - \lfloor m/5 \rfloor + \lfloor m/30 \rfloor$ depends only on $m \bmod 30$, satisfies $0 \le w(m) \le 1$ for all $m$, equals $1$ for $1 \le m \le 5$, and equals $0$ for $m = 6$, yielding the exact sandwich $\psi(N) - \psi(\lfloor N/6 \rfloor) \le U(N) \le \psi(N)$. Elementary Stirling bounds $f(N) + \frac{3}{4} \le T(N) \le f(N) + 1$ ($N \ge 1$), where $f(t) := t\log t - t + \frac{1}{2}\log t$, satisfy the identity $f(N) - f(N/2) - f(N/3) - f(N/5) + f(N/30) = A N - \frac{1}{2}\log N$ with Chebyshev's constant $A := \frac{7}{15}\log 2 + \frac{3}{10}\log 3 + \frac{1}{6}\log 5 \in (0.9212, 0.9214)$. Tracking the fractional-part shifts in $\lfloor N/k \rfloor$ ($k \in \{2, 3, 5, 30\}$) yields net upper log coefficient $-\frac{1}{2} + \frac{1}{2} + \frac{2}{3} + \frac{4}{5} = \frac{22}{15} < \frac{3}{2}$ and Stirling constant $1 - \frac{9}{4} + 1 = -\frac{1}{4} < 0$, giving (as in \texttt{c100\_U\_bounds})
+\[
+  0.9212\,N - 2\log N - 3 \le U(N) \le 0.9214\,N + \frac{3}{2}\log N
+  \qquad (N \ge 30).
+\]
+Since $U(N) \le \psi(N)$, this immediately proves the lower bound in~(a). For the upper bound in~(a), strong induction on $N$ using $\psi(N) \le U(N) + \psi(\lfloor N/6 \rfloor)$ (with finite base $1 \le N < 30$ verified directly) closes cleanly for every $N \ge 30$:
+\[
+  U(N) + 1.106\,\frac{N}{6} + \frac{3}{5}\bigl(\log N - \log 6\bigr)^2 + 6
+  \le 1.106\,N + \frac{3}{5}(\log N)^2 + 6,
+\]
+since $0.9214 + \frac{1.106}{6} = 1.10573\ldots < 1.106$ and $\frac{3}{2}\log N - \frac{6\log 6}{5}\log N + \frac{3}{5}(\log 6)^2 < 0$ for all $N \ge 30$ (as $\frac{6\log 6}{5} > 2.15 > \frac{3}{2}$).
+
+For~(b), let $y \ge e^8 > 2500$ and let $30 \le a \le b \le \min(2a, y)$. Prime powers $p^k \in (a, b]$ with $k \ge 2$ have $p \le \sqrt{b}$ and at most one power per prime in $(a, 2a]$, so their $\Lambda$-sum is at most $\psi(\lfloor\sqrt{b}\rfloor)$. Hence
+\[
+  \#\{p \in (a, b] \text{ prime}\}\cdot \log y
+  \ge \psi(b) - \psi(a) - \psi(\lfloor\sqrt{b}\rfloor)
+  \ge 0.9212\,b - 1.106\,a + 1 - 0.05\,y,
+\]
+using~(a) and the elementary bound $1.106\sqrt{y} + \frac{3}{4}(\log y)^2 + 2\log y + 16 \le 0.05\,y$ for $y \ge e^8$. Taking $(a, b) = (\lfloor 0.5 y \rfloor, \lfloor 0.7 y \rfloor)$ gives $0.9212(0.7) - 1.106(0.5) - 0.05 = 0.04184 > \frac{1}{24}$, and taking $(a, b) = (\lfloor 0.7 y \rfloor, \lfloor y \rfloor)$ gives $0.9212 - 1.106(0.7) - 0.05 = 0.0970 > \frac{1}{24}$, establishing~(b).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:barrier}]
+Fix $x \ge e^{16}$ and set $y := \sqrt{x} \ge e^8$. By Lemma~\ref{lem:chebyshev-corridor}(b), since $\frac{y}{24\log y} = \frac{\sqrt{x}}{12\log x}$, we may choose subsets $R_0 \subset (\frac{1}{2}y, \frac{7}{10}y]$ and $S_0 \subset (\frac{7}{10}y, y]$ of primes with exact cardinality $\#R_0 = \#S_0 = K := \lfloor \sqrt{x}/(12\log x) \rfloor$. Note that $\sqrt{x}/(12\log x) \ge e^8/(12 \cdot 16) > 15.5$, so $K \ge 15$ and $R_0, S_0$ are nonempty. Set $F_r := \{rs + 1 : s \in S_0\}$ and $U := \bigcup_{r \in R_0} F_r$.
+
+\smallskip\noindent\emph{(i) Disjointness and corridor bounds.} If $r_1 s_1 + 1 = r_2 s_2 + 1$ with $r_1, r_2 \in R_0$ and $s_1, s_2 \in S_0$, then $r_1 s_1 = r_2 s_2$ for primes $r_1, r_2 \le \frac{7}{10}y < s_1, s_2$; unique prime factorization forces $r_1 = r_2$ and $s_1 = s_2$. Thus $\{F_r\}_{r \in R_0}$ are pairwise disjoint and $\#F_r = K$. Every $q = rs + 1 \in F_r$ satisfies $0.35 x < q \le 0.7 x + 1 \le x$, hence $x^{1/2} < q \le x$.
+
+\smallskip\noindent\emph{(ii) Cyclotomic log-sum.} For each $r \in R_0$, every $q \in F_r$ has $\log q \le \log x$, so $\sum_{q \in F_r} \log q \le K\log x \le \frac{y}{12} < \frac{\log 2}{2} y < r\log 2$.
+
+\smallskip\noindent\emph{(iii) and (iv) Order and index Brun--Titchmarsh bounds (moduli in $R_0 \cup S_0$).} Every $q \in U$ satisfies $q > 0.35 x$. For any prime $m \in (\frac{1}{2}y, y]$ and any set $T \subseteq U$ with $\#T \le K$, if $m < z \le 0.35 x$ then $\#\{q \in T : q \le z\} = 0 < \frac{2z}{\varphi(m)\log(z/m)}$. If $z > 0.35 x$, then $z/m > 0.35 y > e$, and $u \mapsto u/\log u$ is increasing on $[e, \infty)$, so $\frac{2z}{\varphi(m)\log(z/m)} > \frac{2 \cdot 0.35 x}{y\log x} = \frac{0.7 y}{\log x} > \frac{y}{12\log x} \ge K \ge \#\{q \in T : q \le z\}$. Taking $T = F_r$ with $m = r \in R_0$ proves~(iii). For $s \in S_0$, any $q = r' s' + 1 \in U$ with $q \equiv 1 \pmod{s}$ has $s \mid r' s'$, forcing $s' = s$ (as $r' < s$ are prime), so the subset $\{q \in U : q \equiv 1 \pmod{s}\}$ lies inside $T_s := \{r' s + 1 : r' \in R_0\}$ of cardinality $K$; applying the same bound to $T_s$ with $m = s$ proves~(iv).
+
+\smallskip\noindent\emph{(v) Global count and lower bound.} By disjointness, $\#U = K^2 \le \frac{x}{144(\log x)^2} < \frac{x}{\log x}$. Since $K \ge 15$ gives $K > \frac{y}{12\log x} - 1 \ge \frac{14}{15}\frac{y}{12\log x} = \frac{7y}{90\log x}$ and every $r \in R_0$ satisfies $r \le \frac{7}{10}y$, we conclude
+\[
+  \sum_{r \in R_0} \frac{\#F_r}{r}
+  \ge \frac{K^2}{\frac{7}{10}y}
+  > \frac{49 y^2 / (8100 (\log x)^2)}{0.7 y}
+  = \frac{7 x^{1/2}}{810 (\log x)^2}
+  > \frac{x^{1/2}}{120 (\log x)^2}. \qedhere
+\]
+\end{proof}
+
+\section{Conditional Upper and Lower Bounds for \texorpdfstring{$S_2(x)$, $P_2(x)$, and $C(x)$}{S2(x), P2(x), and C(x)}}\label{sec:conditional}
+
+For conciseness, this section gives structured proof sketches of Theorems~\ref{thm:ks-upper}--\ref{thm:sp-carmichael} citing the corresponding kernel-checked helper lemmas in \path{anc/PseudoprimesOrder2Core.lean}, where every threshold and inequality is verified in full detail.
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:ks-upper}}{Theorem 1.4} (Kummer-Sparsity Upper Bounds)}
+
+\begin{proof}[Proof sketch of Theorem~\ref{thm:ks-upper}]
+Assume $0 < \varepsilon < \frac{1}{2}$ and Hypothesis~$\mathrm{KS}(\varepsilon)$ with threshold $d_{\mathrm{KS}}$. Fix $\kappa \in (1 - \varepsilon, 1/(1 + \varepsilon))$, set $\kappa' := (1 + \varepsilon)\kappa < 1$, and for large $x$ define
+\[
+  \beta := \kappa\,\frac{\log_3 x}{\log_2 x},
+  \qquad
+  \sigma := (1 + \varepsilon)\beta = \kappa'\,\frac{\log_3 x}{\log_2 x}.
+\]
+The proof proceeds in four modular steps (\texttt{c56\_S2\_of\_KS} and \texttt{c56\_P2\_of\_S2\_bound}):
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Dyadic index-fiber sum under $\mathrm{KS}(\varepsilon)$:} For $d \ge d_0(\varepsilon)$ (chosen so $d \ge d_{\mathrm{KS}}$ and $d^{\varepsilon^2} \ge 8/\varepsilon$) and $0 < \beta \le \varepsilon/2$, split primes $q \in \mathcal{F}_d$ at $I_0 := d^\varepsilon$. For $i_q \le I_0$, distinctness of indices gives $\sum_{i_q \le I_0} q^{-(1-\beta)} \le d^{-(1-\beta)} \sum_{1 \le i \le I_0} i^{-(1-\beta)} \le \frac{1}{\beta} d^{-1 + \beta(1 + \varepsilon)}$. For $i_q > I_0$, dyadic intervals $(2^j I_0, 2^{j+1} I_0]$ together with $\pi_2^*(d; 2^{j+1} I_0) \le (2^{j+1} I_0)^{1-\varepsilon}$ yield a geometric series bounded by $\frac{8}{\varepsilon} d^{-\varepsilon^2} d^{-1 + \beta(1 + \varepsilon)} \le d^{-1 + \beta(1 + \varepsilon)}$. Together,
+  \[
+    \sum_{l_2(q) = d} q^{-(1-\beta)} \le \frac{2}{\beta}\,d^{-(1 - \sigma)}.
+  \]
+  \item \emph{Rankin's inequality~\cite{Ran38} and Euler product:} Fix $1 \le m < x$ (if $m \ge x$ then $N_m(x) = 0$). Every odd $n \le x$ with $l_2(n) = m$ has all its prime factors in the finite set $\mathcal{Q}_m := \{q \ge 3\text{ prime} : l_2(q) \mid m\}$. Setting $E_m := \prod_{q \in \mathcal{Q}_m} (1 - q^{-(1-\beta)})^{-1}$ and weighting by $(x/n)^{1-\beta} \ge 1$ (\texttt{c8\_rankin\_card\_le}, \texttt{c10\_rankin\_fiber\_euler\_bound}) yields
+  \[
+    N_m(x) \le x^{1-\beta} E_m
+    \le x\,L(x)^{-\kappa} \exp\!\left(2 \sum_{d \mid m} \sum_{l_2(q) = d} q^{-(1-\beta)}\right),
+  \]
+  since $q^{-(1-\beta)} \le 3^{-2/3} < \frac{1}{2}$ and $-\log(1 - u) \le 2u$ on $[0, \frac{1}{2}]$. Separating $d < d_0(\varepsilon)$ (contributing a constant depending only on $\varepsilon$ and $d_{\mathrm{KS}}$) from $d \ge d_0(\varepsilon)$ gives $\log E_m \le O_\varepsilon(1) + \frac{4}{\beta} \sum_{d \mid m} d^{-(1-\sigma)}$.
+  \item \emph{Elementary divisor-sum estimate:} Splitting primes $p \mid m$ at a power-of-$2$ cutoff $2^{K+1} \asymp \log x$ and bounding $\sum_{p \le 2^{K+1}} 1/p \le \frac{1}{2} + 4(1 + \log K)$ via Erd\H{o}s's primorial bound (and noting $\omega(m) \le 2\log m$ for $p > 2^{K+1}$; see \nolinkurl{c14_divisor_sum_le_four_sqrt_log}) yields $\sum_{d \mid m} d^{-(1-\sigma)} = (\log x)^{o(1)}$ because $\kappa' < 1$. Hence $\log E_m = o(\log L(x))$, giving $N_m(x) \le x\,L(x)^{-\kappa + o(1)}$ uniformly in $m < x$, and summing $S_2(x) = \sum_{1 \le m < x} N_m(x)/m \le (1 + \log x) \max_m N_m(x)$ gives $S_2(x) \le x\,L(x)^{-(1-\varepsilon)}$ for large $x$.
+  \item \emph{Transfer to $P_2(x)$ via Theorem~\ref{thm:transfer}:} Applying Theorem~\ref{thm:transfer} with $Y := L(x)$ (which satisfies $1 < Y$ and $Y^3 \le x$ for large $x$), every $t \in [x/Y^3, x/Y]$ obeys $\log t / \log x = 1 - o(1)$ and $\log L(t) \ge (\log t / \log x)\log L(x)$ (as $w \mapsto \log w / w$ decreases for $w > e$). Thus
+  \[
+    \sup_{x/Y^3 \le t \le x/Y} \frac{S_2(t)}{t} \le L(x)^{-\kappa + o(1)},
+  \]
+  and Theorem~\ref{thm:transfer} yields $P_2(x) \le x\,L(x)^{-(1-\varepsilon)}$ for all sufficiently large $x$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:sp-s2}}{Theorem 1.5} (Smooth-Shifted-Primes Lower Bound for \texorpdfstring{$S_2(x)$}{S2(x)})}
+
+\begin{proof}[Proof sketch of Theorem~\ref{thm:sp-s2}]
+Assume Hypothesis~$\mathrm{SP}$, and without loss of generality take $0 < \varepsilon \le \frac{1}{2}$. Set $\alpha := 2/\varepsilon$ and $\delta := \varepsilon/4 < \frac{1}{4}$. For large $x$, define
+\[
+  z := (\log x)^{\alpha},
+  \qquad
+  j := \left\lfloor \frac{\log x}{\log z} \right\rfloor,
+  \qquad
+  M := \prod_{\substack{2 \le q \le z^{\delta} \\ q\ \mathrm{prime}}} q^{\lfloor \log z / \log q \rfloor}.
+\]
+Applying Hypothesis~$\mathrm{SP}$ at $X := z/5$ with smoothness parameter $\delta$ and error $\eta$ sufficiently small gives a set $\mathcal{P}$ of odd primes $p \in (2z/5, z]$ with $P^+(p - 1) \le \lfloor (z/5)^\delta \rfloor \le z^\delta$ and $|\mathcal{P}| \ge z^{1-\delta}$ for large $x$. Every prime power $q^b \mid p - 1$ ($p \in \mathcal{P}$) satisfies $q \le z^\delta$ and $q^b < z$, so $b \le \lfloor \log z / \log q \rfloor$ and therefore $p - 1 \mid M$. Meanwhile $\log M \le \pi(z^\delta)\log z \ll z^\delta \log z / \log(z^\delta) = O_\varepsilon((\log x)^{1/2})$.
+
+For every $j$-element subset $T \subseteq \mathcal{P}$, the squarefree odd product $n_T := \prod_{p \in T} p$ satisfies $n_T \le z^j \le x$ and $2^M \equiv 1 \pmod{p}$ for every $p \in T$, so $l_2(n_T) \mid M$ and hence $l_2(n_T) \le M$. Distinct subsets $T$ give distinct products $n_T$ by unique factorization (\texttt{c74\_verified\_target\_4}), so
+\[
+  S_2(x) \ge \frac{1}{M}\binom{|\mathcal{P}|}{j}
+  \ge \frac{1}{M}\left(\frac{|\mathcal{P}|}{j}\right)^j
+  \ge \exp\!\left(\left(1 - \frac{3\varepsilon}{4}\right)\log x - O_\varepsilon\bigl((\log x)^{1/2}\bigr)\right)
+  \ge x^{1-\varepsilon}
+\]
+for all sufficiently large $x$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:sp-carmichael}}{Theorem 1.6} (Carmichael Lower Bound under \texorpdfstring{$\mathrm{SP}$ and $\mathrm{AGP}(B_0)$}{SP and AGP(B0)})}
+
+\begin{proof}[Proof sketch of Theorem~\ref{thm:sp-carmichael}]
+Let $0 < B_0 \le \frac{1}{2}$, assume Hypotheses~$\mathrm{SP}$ and~$\mathrm{AGP}(B_0)$, and fix $0 < \varepsilon \le \min(B_0/2, 1/4)$. Choose $B := B_0 - \varepsilon/8 \in (0, B_0)$, $\eta := \varepsilon/16$, and $\delta := \eta/8 < \frac{1}{4}$. For large $x$ (writing $\ell := \log_2 x$), set
+\[
+  \log y := \frac{1}{\delta}\log\!\left(\frac{\delta\,\ell}{32}\right),
+  \qquad
+  \log z := \ell^2,
+  \qquad
+  t := \left\lfloor \frac{\log x}{\log z} \right\rfloor.
+\]
+Whereas Alford, Granville, and Pomerance~\cite[Theorem~4.1]{AGP94} bounded the zero-sum constant $n(G)$ of $G = (\Z/M\Z)^\times$ via the general abelian-group bound of van Emde Boas--Kruyswijk~\cite{vEBK69} and Meshulam~\cite{Meshulam90}, our Lean formalization in \path{anc/PseudoprimesOrder2Core.lean} establishes three classical combinatorial ingredients completely from scratch before combining them with $\mathrm{SP}$ and $\mathrm{AGP}(B_0)$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Korselt's criterion~\cite{Kor99} (\texttt{c76\_korselt\_carmichael}):} any squarefree product $n = \prod_{p \in S} p$ of $|S| \ge 2$ distinct primes with $p - 1 \mid n - 1$ for all $p \in S$ is a Carmichael number.
+  \item \emph{Olson's $p$-group Davenport theorem~\cite{Olson69} and smooth-Sylow product (\nolinkurl{c78_olson_prod_sub_single_eq_zero}, \nolinkurl{c84_davenport_olson_pgroup}, \nolinkurl{c87_davenport_zmod_units_smooth_mul}):} for any finite abelian $r$-group $G_r \cong \bigoplus_k \Z/r^{e_k}\Z$, nilpotency of the augmentation ideal in the group algebra $\mathbb{F}_r[G_r]$ (\texttt{AddMonoidAlgebra (ZMod r) G}) proves that every sequence of length at least $1 + \sum_k (r^{e_k} - 1)$ contains a nonempty zero-sum subsequence. Multiplying these $r$-Sylow bounds across all smooth primes $r \le y^\delta$ (\nolinkurl{c77_davenport_prod_mul}, \nolinkurl{c80_davenport_smooth_pow_bound}) yields an explicit zero-sum threshold $D$ for $G = (\Z/M\Z)^\times$:
+  \[
+    D := \prod_{\substack{2 \le r \le y^\delta \\ r\ \mathrm{prime}}} \left(1 + \sum_{q \in \mathcal{Q}} \bigl(r^{v_r(q - 1)} - 1\bigr)\right)
+    \le (y^2)^{\pi(y^\delta)}
+    \le \exp\!\left(\tfrac{1}{2}\ell\right)
+    = (\log x)^{1/2}.
+  \]
+  \item \emph{Subsequence counting~\cite[Proposition~1.2]{AGP94} (\texttt{c87\_carmichael\_count\_of\_prachar\_primes}):} any set of $r$ elements in $G$ with $r > t > D$ and $t - D \ge 2$ contains at least $\binom{r}{t}/\binom{r}{D}$ distinct subsets of size between $t - D$ and $t$ whose product in $G$ is $1$.
+\end{enumerate}
+
+Applying $\mathrm{SP}$ at $X = y/5$ produces a set $\mathcal{Q}$ of odd primes $q \in (2y/5, y]$ with $P^+(q - 1) \le y^\delta$ and $|\mathcal{Q}| \ge y^{1 - 2\eta}$ (\texttt{c90\_target\_5\_Q\_and\_M}). Set $M := \prod_{q \in \mathcal{Q}} q$. Then $M$ is squarefree, its prime factors satisfy $q \le y \le z^{(1-B)/2}$, and for $\log y \ge 644$ we have $\sum_{q \mid M} 1/q \le 10/\log(y/5) \le 1/64 < (1 - B)/32$ (strictly, since $B < B_0 \le 1/2$).
+
+Invoking $\mathrm{AGP}(B_0)$ at level $B < B_0$ (\texttt{c90\_target\_5\_P\_from\_AP}) produces $1 \le k \le z^{1-B}$ with $\gcd(k, M) = 1$ and at least $\frac{2^{-D_B - 2}}{\log z} \#\{d \mid M : 1 \le d \le z^B\}$ primes $p = dk + 1 \le z$ ($d \mid M$). Setting $s := \lfloor B\log z / \log y \rfloor$, every $s$-subset of $\mathcal{Q}$ yields a divisor $d \mid M$ with $d \le y^s \le z^B$, so removing at most $|\mathcal{Q}|$ primes dividing $M$ leaves a set $\mathcal{P}$ of primes $p = dk + 1 \le z$ coprime to $M$ of size $r := |\mathcal{P}|$ satisfying $\log(r - t) \ge (B_0 - \varepsilon/2)\log z$ (\texttt{c90\_target\_5\_P\_log\_bound}). By~(3), there are at least $\binom{r}{t}/\binom{r}{D}$ subsets $S \subseteq \mathcal{P}$ of cardinality $t - D \le |S| \le t$ (with $t - D \ge 2$) such that $N := \prod_{p \in S} p \equiv 1 \pmod{M}$. Since each $p \in S$ satisfies $p \equiv 1 \pmod{k}$ and $\gcd(k, M) = 1$, we have $p - 1 = dk \mid kM \mid N - 1$ for every $p \mid N$, while $N \le z^t \le x$. By~(1), each distinct subset $S$ produces a distinct Carmichael number $N \le x$, giving (\texttt{c80\_carmichael\_lower\_of\_log\_budget})
+\[
+  C(x) \ge \frac{\binom{r}{t}}{\binom{r}{D}}
+  \ge \frac{(r - t)^{t - D}}{t^t}
+  \ge x^{B_0 - \varepsilon}
+\]
+for all sufficiently large $x$.
+\end{proof}
+
+\section{Conditional Closure of the Murty--Srinivasan Criterion}\label{sec:closure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fs-closure}]
+By Lemma~\ref{lem:fiber-basic}, for every integer $d \ge 1$ every odd prime $q$ with $l_2(q) = d$ divides $2^d - 1 < 2^d$, so $\{q \in [3, 2^d] : q\text{ prime},\, l_2(q) = d\} = \mathcal{F}_d$ has exact cardinality $\omega_2^*(d)$. For any real $x \ge 2$ and $Y > 0$, splitting odd primes $p \le x$ at $l_2(p) \le \lfloor Y \rfloor$ versus $l_2(p) > \lfloor Y \rfloor$ (the latter having $l_2(p) > Y$, and there being at most $\lfloor x \rfloor \le x$ primes up to $x$) yields
+\begin{equation}\label{eq:f2-split}
+  F_2(x) \le \sum_{d = 1}^{\lfloor Y \rfloor} \frac{\omega_2^*(d)}{d} + \frac{x}{Y}.
+\end{equation}
+
+\smallskip\noindent\emph{Part~(a).} Let $0 < \theta \le \frac{1}{3}$ and $C_\theta > 0$, and assume $\mathrm{FS}(\theta)$: $A(n) := \sum_{d=1}^{n} \omega_2^*(d) \le C_\theta n^{1+\theta}$ for all integers $n \ge 2$ (and also for $n = 1$, since $\omega_2^*(1) = 0 \le C_\theta$ by Lemma~\ref{lem:fiber-basic}). By concavity of $t \mapsto t^\theta$, we have $\theta n^{\theta - 1} \le n^\theta - (n - 1)^\theta$ for all $n \ge 1$, so $\sum_{n=1}^{M} n^{\theta - 1} \le M^\theta/\theta$. Discrete Abel summation therefore gives, for every integer $M \ge 1$,
+\[
+  \sum_{d=1}^{M} \frac{\omega_2^*(d)}{d}
+  = \frac{A(M)}{M} + \sum_{n=1}^{M-1} \frac{A(n)}{n(n+1)}
+  \le C_\theta M^\theta + C_\theta \sum_{n=1}^{M} n^{\theta - 1}
+  \le C_\theta\left(1 + \frac{1}{\theta}\right) M^\theta.
+\]
+Given any real $x \ge 2$, choose $Y := x^{3/4} \ge 1$ in~\eqref{eq:f2-split} and put $M := \lfloor Y \rfloor \ge 1$. Since $3\theta/4 \le 1/4$ and $x/Y = x^{1/4}$, we obtain
+\[
+  F_2(x) \le C_\theta\left(1 + \frac{1}{\theta}\right) x^{3\theta/4} + x^{1/4}
+  \le \left(C_\theta\left(1 + \frac{1}{\theta}\right) + 1\right) x^{1/4}.
+\]
+(Note that choosing $Y := x^{1/(1+\theta)}$ instead sharpens the exponent to $x^{\theta/(1+\theta)}$ whenever $0 < \theta < 1/3$.)
+
+\smallskip\noindent\emph{Part~(b).} Assume Erd\H{o}s's Order-Fiber Conjecture and let $\varepsilon > 0$. Set $\varepsilon' := \frac{1}{2}\min(\varepsilon, 1) \in (0, \min(\varepsilon, 1/2)]$, and pick $C_{\varepsilon'} > 0$ with $\omega_2^*(d) \le C_{\varepsilon'} d^{\varepsilon'}$ for all $d \ge 1$. For any real $x \ge 2$, choose $Y := x^{1 - \varepsilon'} \ge 1$ in~\eqref{eq:f2-split}. Then
+\[
+  \sum_{d=1}^{\lfloor Y \rfloor} \frac{\omega_2^*(d)}{d}
+  \le C_{\varepsilon'} \sum_{d=1}^{\lfloor Y \rfloor} d^{\varepsilon' - 1}
+  \le \frac{C_{\varepsilon'}}{\varepsilon'}\,Y^{\varepsilon'}
+  = \frac{C_{\varepsilon'}}{\varepsilon'}\,x^{(1 - \varepsilon')\varepsilon'}
+  \le \frac{C_{\varepsilon'}}{\varepsilon'}\,x^{\varepsilon},
+\]
+while $x/Y = x^{\varepsilon'} \le x^{\varepsilon}$. Setting $B := C_{\varepsilon'}/\varepsilon' + 1 > 0$ gives $F_2(x) \le B\,x^{\varepsilon}$ for all $x \ge 2$.
+\end{proof}
+
+\section{Lean 4 Formalization and Verification Summary}\label{sec:lean}
+
+All seven theorems are formalized in Lean~4 (pinned to prerelease toolchain \nolinkurl{leanprover/lean4:v4.35.0-rc2} and Mathlib) inside the self-contained module \path{anc/PseudoprimesOrder2Core.lean} (8,243 lines, 203 private helpers and 7 public theorems under \texttt{namespace PseudoprimesOrder2}), packaged alongside pinned build files \path{anc/lean-toolchain}, \path{anc/lakefile.toml}, and \path{anc/lake-manifest.json}. The public theorem statements use only standard Mathlib primitives (zero custom definitions in the public statement surface). To reproduce verification locally with the Mathlib prebuilt cache, run
+\begin{quote}\small
+\texttt{cd anc \&\& lake exe cache get}\\
+\texttt{lake env lean -DwarningAsError=true PseudoprimesOrder2Core.lean}
+\end{quote}
+(or \texttt{lake build}). Under \texttt{lake env lean -DwarningAsError=true}, compilation exits with code~$0$ and zero warnings, zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom \texttt{axiom}, and \texttt{\#print axioms} confirms that all seven theorems depend strictly on Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Table~\ref{tab:lean-map} records the exact bijection between paper theorems and Lean declarations.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Paper} & \textbf{Lean~4 Declaration (\texttt{PseudoprimesOrder2.*})} & \textbf{Hypothesis Status} \\
+\midrule
+Thm.~\ref{thm:transfer} & \texttt{pseudoprime\_transfer\_from\_reciprocal\_order} & Hypothesis-free \\
+Thm.~\ref{thm:f2-global} & \texttt{prime\_reciprocal\_order\_sum\_lt\_five\_sqrt\_div\_log} & Hypothesis-free \\
+Thm.~\ref{thm:barrier} & \texttt{balanced\_corridor\_semiprime\_barrier} & Hypothesis-free \\
+\midrule
+Thm.~\ref{thm:ks-upper} & \texttt{reciprocal\_order\_and\_pseudoprime\_upper\_of\_KS} & Conditional on $\mathrm{KS}(\varepsilon)$ \\
+Thm.~\ref{thm:sp-s2} & \texttt{reciprocal\_order\_sum\_lower\_of\_SP} & Conditional on $\mathrm{SP}$ \\
+Thm.~\ref{thm:sp-carmichael} & \texttt{carmichael\_lower\_of\_SP\_and\_AGP} & Conditional on $\mathrm{SP}+\mathrm{AGP}(B_0)$ \\
+Thm.~\ref{thm:fs-closure} & \texttt{prime\_reciprocal\_order\_closure\_of\_fiber\_sparsity} & $\mathrm{FS}(\theta)$ ($0<\theta\le\frac{1}{3}$) / Erd\H{o}s \\
+\bottomrule
+\end{tabular}
+\caption{Exact correspondence between paper theorems and pure-Mathlib Lean~4 declarations in \texttt{anc/PseudoprimesOrder2Core.lean}.}
+\label{tab:lean-map}
+\end{table}
+
+\section*{Acknowledgements}
+The author gratefully acknowledges J.~Perrenet~\cite{Per26} for establishing the sharpened exponent-lossless transfer inequality (Theorem~\ref{thm:transfer}), diagnosing the $\omega_2^*(d) < d$ bottleneck, and co-developing the problem framework behind Theorems~\ref{thm:ks-upper}--\ref{thm:sp-carmichael}, and acknowledges OpenAI~\cite{OpenAI26} as the source of Hypothesis~$\mathrm{SP}$. Exploratory proof engineering and Lean~4 proof synthesis were conducted using the author's human-in-the-loop proving harness. The seven formalized theorems and their proofs in \path{anc/PseudoprimesOrder2Core.lean} were machine-checked by the Lean~4 kernel (standard axioms only), while the informal prose exposition, Remark~\ref{rem:instantiations}, and literature comparisons were reviewed by the author and automated pre-submission checks rather than formalized in Lean. No independent human peer refereeing has occurred.
+
+\begin{thebibliography}{24}
+
+\bibitem{AGP94}
+W.~R. Alford, A.~Granville, and C.~Pomerance, \emph{There are infinitely many Carmichael numbers}, Ann. of Math. (2) \textbf{139} (1994), no.~3, 703--722, \href{https://doi.org/10.2307/2118576}{\nolinkurl{doi:10.2307/2118576}}.
+
+\bibitem{Erdos76}
+P.~Erd\H{o}s, \emph{Bemerkungen zu einer Aufgabe in den Elementen}, Arch. Math. (Basel) \textbf{27} (1976), no.~1, 159--163, \href{https://doi.org/10.1007/BF01224655}{\nolinkurl{doi:10.1007/BF01224655}}.
+
+\bibitem{ErdosPomerance85}
+P.~Erd\H{o}s and C.~Pomerance, \emph{On the normal number of prime factors of $\varphi(n)$}, Rocky Mountain J. Math. \textbf{15} (1985), no.~2, 343--352, \href{https://doi.org/10.1216/RMJ-1985-15-2-343}{\nolinkurl{doi:10.1216/RMJ-1985-15-2-343}}.
+
+\bibitem{Harman08}
+G.~Harman, \emph{Watt's mean value theorem and Carmichael numbers}, Int. J. Number Theory \textbf{4} (2008), no.~2, 241--248, \href{https://doi.org/10.1142/S1793042108001316}{\nolinkurl{doi:10.1142/S1793042108001316}}.
+
+\bibitem{Hooley67}
+C.~Hooley, \emph{On Artin's conjecture}, J. Reine Angew. Math. \textbf{225} (1967), 209--220, \href{https://doi.org/10.1515/crll.1967.225.209}{\nolinkurl{doi:10.1515/crll.1967.225.209}}.
+
+\bibitem{Kim16}
+S.~Kim, \emph{Average reciprocals of the order of $a$ modulo $n$}, J. Number Theory \textbf{166} (2016), 62--75, \href{https://doi.org/10.1016/j.jnt.2016.02.009}{\nolinkurl{doi:10.1016/j.jnt.2016.02.009}}.
+
+\bibitem{Kor99}
+A.~Korselt, \emph{Probl\`eme chinois}, L'Interm\'ediaire des Math\'ematiciens \textbf{6} (1899), 142--143.
+
+\bibitem{KurlbergPomerance13}
+P.~Kurlberg and C.~Pomerance, \emph{On a problem of Arnold: the average multiplicative order of a given integer}, Algebra Number Theory \textbf{7} (2013), no.~4, 981--999, \href{https://doi.org/10.2140/ant.2013.7.981}{\nolinkurl{doi:10.2140/ant.2013.7.981}}.
+
+\bibitem{LiPom25}
+S.~Li and C.~Pomerance, \emph{Fermat pseudoprimes}, Acta Arith. \textbf{222} (2026), 191--196, \href{https://doi.org/10.4064/aa250411-9-10}{\nolinkurl{doi:10.4064/aa250411-9-10}}.
+
+\bibitem{Lichtman22}
+J.~D. Lichtman, \emph{Primes in arithmetic progressions to large moduli, and shifted primes without large prime factors}, \href{https://arxiv.org/abs/2211.09641}{\nolinkurl{arXiv:2211.09641}}, 2022.
+
+\bibitem{Meshulam90}
+R.~Meshulam, \emph{An uncertainty inequality and zero subsums}, Discrete Math. \textbf{84} (1990), no.~2, 197--200, \href{https://doi.org/10.1016/0012-365X(90)90375-R}{\nolinkurl{doi:10.1016/0012-365X(90)90375-R}}.
+
+\bibitem{MV73}
+H.~L. Montgomery and R.~C. Vaughan, \emph{The large sieve}, Mathematika \textbf{20} (1973), no.~2, 119--134, \href{https://doi.org/10.1112/S0025579300004708}{\nolinkurl{doi:10.1112/S0025579300004708}}.
+
+\bibitem{MV07}
+\bysame, \emph{Multiplicative Number Theory I: Classical Theory}, Cambridge Studies in Advanced Mathematics \textbf{97}, Cambridge University Press, Cambridge, 2007.
+
+\bibitem{Moree12}
+P.~Moree, \emph{Artin's primitive root conjecture---a survey}, Integers \textbf{12} (2012), no.~6, 1305--1416, \href{https://doi.org/10.1515/integers-2012-0043}{\nolinkurl{doi:10.1515/integers-2012-0043}}.
+
+\bibitem{MS87}
+M.~R. Murty and S.~Srinivasan, \emph{Some remarks on Artin's conjecture}, Canad. Math. Bull. \textbf{30} (1987), no.~1, 80--85, \href{https://doi.org/10.4153/CMB-1987-012-5}{\nolinkurl{doi:10.4153/CMB-1987-012-5}}.
+
+\bibitem{Olson69}
+J.~E. Olson, \emph{A combinatorial problem on finite Abelian groups, I}, J. Number Theory \textbf{1} (1969), no.~1, 8--10, \href{https://doi.org/10.1016/0022-314X(69)90021-3}{\nolinkurl{doi:10.1016/0022-314X(69)90021-3}}.
+
+\bibitem{OpenAI26}
+OpenAI, \emph{Weighted dilation graphs, smooth shifted primes and totient fibers}, preprint (Manuscript No.~011, 68~pp.), September 24, 2026, \url{https://github.com/openai/math}.
+
+\bibitem{Pappalardi95}
+F.~Pappalardi, \emph{On the $r$-th power residue symbol and Artin's conjecture}, Math. Comp. \textbf{64} (1995), no.~210, 829--842, \href{https://doi.org/10.1090/S0025-5718-1995-1284673-6}{\nolinkurl{doi:10.1090/S0025-5718-1995-1284673-6}}.
+
+\bibitem{Per26}
+J.~Perrenet, \emph{The reciprocal sum of the multiplicative order}, unpublished companion manuscript, September 2026.
+
+\bibitem{Pol26}
+P.~Pollack, \emph{Small values of Carmichael's $\lambda$-function}, Int. Math. Res. Not. IMRN \textbf{2026} (2026), no.~19, rnag224, \href{https://doi.org/10.1093/imrn/rnag224}{\nolinkurl{doi:10.1093/imrn/rnag224}}.
+
+\bibitem{Pom81}
+C.~Pomerance, \emph{On the distribution of pseudoprimes}, Math. Comp. \textbf{37} (1981), no.~156, 587--593, \href{https://doi.org/10.1090/S0025-5718-1981-0628717-0}{\nolinkurl{doi:10.1090/S0025-5718-1981-0628717-0}}.
+
+\bibitem{Ran38}
+R.~A. Rankin, \emph{The difference between consecutive prime numbers}, J. London Math. Soc. \textbf{s1-13} (1938), no.~4, 242--247, \href{https://doi.org/10.1112/jlms/s1-13.4.242}{\nolinkurl{doi:10.1112/jlms/s1-13.4.242}}.
+
+\bibitem{RS62}
+J.~B. Rosser and L.~Schoenfeld, \emph{Approximate formulas for some functions of prime numbers}, Illinois J. Math. \textbf{6} (1962), no.~1, 64--94, \href{https://doi.org/10.1215/ijm/1255631807}{\nolinkurl{doi:10.1215/ijm/1255631807}}.
+
+\bibitem{vEBK69}
+P.~van~Emde~Boas and D.~Kruyswijk, \emph{A combinatorial problem on finite Abelian groups. III}, Math. Centrum Amsterdam \textbf{ZW-1969-008} (1969), 1--32.
+
+\end{thebibliography}
+
+\end{document}

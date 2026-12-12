@@ -1,0 +1,514 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Reciprocal Orders of 2, Base-2 Pseudoprimes, and Carmichael Numbers: Transfer Laws, Relativization Barriers, and Conditional Closure"
+  description: >-
+    A self-contained Lean 4 and Mathlib formalization of seven theorems (three hypothesis-free
+    results and four conditional implications with explicit theorem parameters and zero custom
+    axioms) on the multiplicative order l_2(n) = ord_n(2) modulo odd positive integers n, the
+    odd-integer reciprocal order sum S_2(x) = sum_{1 <= n <= x, n odd} 1/l_2(n) (including n = 1
+    and all odd primes), the prime reciprocal order sum F_2(x) = sum_{3 <= p <= x, p prime}
+    1/l_2(p), base-2 pseudoprimes P_2(x), and Carmichael numbers C(x). Using only standard
+    Mathlib primitives (zero custom definitions in the public theorem statements), this
+    repository establishes:
+    (1) Theorem 1.1 (pseudoprime_transfer_from_reciprocal_order): a hypothesis-free
+    exponent-lossless transfer inequality (preserving the subexponential L(x) exponent up to
+    logarithmic factors; formalizing J. Perrenet's Sept. 2026 sharpening of Pomerance 1981)
+    bounding P_2(x) <= (3 + log x)(x/Y) + (1 + 2 log Y) x * sup_{x/Y^3 <= t <= x/Y} (S_2(t)/t)
+    for all x > 1, Y > 1 with Y^3 <= x;
+    (2) Theorem 1.2 (prime_reciprocal_order_sum_lt_five_sqrt_div_log): a hypothesis-free
+    explicit global constant on the classical O(sqrt(x)/log x) scale, proving
+    F_2(x) < 5 sqrt(x) / log x for every real x >= 2;
+    (3) Theorem 1.3 (balanced_corridor_semiprime_barrier): a hypothesis-free balanced-corridor
+    shifted-semiprime relativization barrier proving that for every x >= e^16 there exist
+    nonempty finite prime sets R_0 subset ((1/2)x^(1/2), (7/10)x^(1/2)] and
+    S_0 subset ((7/10)x^(1/2), x^(1/2)] whose pairwise disjoint shifted-semiprime integer fibers
+    F_r = {r*s + 1 : s in S_0} (even integers in N, with union U = bigcup_{r in R_0} F_r)
+    simultaneously satisfy corridor bounds x^(1/2) < q <= x, the cyclotomic log-sum inequality
+    sum_{q in F_r} log q < r log 2 for all r in R_0, Montgomery-Vaughan Brun-Titchmarsh bounds
+    on F_r for every r in R_0 and z > r and on U in 1 (mod s) for every s in S_0 and z > s, and
+    global count #U < x/log x, yet force sum_{r in R_0} #F_r / r > x^(1/2) / (120 (log x)^2);
+    (4) Theorem 1.4 (reciprocal_order_and_pseudoprime_upper_of_KS): for 0 < eps < 1/2,
+    conditionally on Hypothesis KS(eps) (exists d_KS, forall d >= d_KS, forall I >= d^eps,
+    pi_2^*(d; I) := #{3 <= q <= I*d + 1 : q prime, l_2(q) = d} <= I^(1 - eps)), both
+    S_2(x) <= x L(x)^(-(1 - eps)) and P_2(x) <= x L(x)^(-(1 - eps)) for all sufficiently large
+    x, where L(x) = exp(log x * log_3 x / log_2 x);
+    (5) Theorem 1.5 (reciprocal_order_sum_lower_of_SP): conditionally on Hypothesis SP (forall
+    0 < delta < 1/4, forall eta > 0, exists X_0, forall X >= X_0,
+    #{p in (floor(2X), floor(5X)] : p prime, P^+(p - 1) <= floor(X^delta)} >= X^(1 - eta),
+    announced as Theorem 1.2 of OpenAI's Sept. 24, 2026 preprint and taken explicitly as a
+    theorem parameter), for every eps > 0 we have S_2(x) >= x^(1 - eps) for all sufficiently
+    large x;
+    (6) Theorem 1.6 (carmichael_lower_of_SP_and_AGP): formalizing and adapting Alford, Granville
+    and Pomerance (1994, Theorem 4.1) via Olson's (1969) p-group Davenport theorem: for any
+    0 < B_0 <= 1/2, conditionally on Hypothesis SP (relaxing AGP's positive-density count
+    gamma_1(E) pi(y) to X^(1 - eta) on (floor(2X), floor(5X)]) and the AGP (1994, Thm. 3.1)
+    Prachar prime-divisor bound (with strict sum_{q | M} 1/q < (1 - B)/32) for all 0 < B < B_0
+    (instantiated by B_0 = 5/12 via AGP 1994 Thm. 2.1 without GRH, and B_0 = 1/2 under Dirichlet
+    GRH), for every eps > 0 we have C(x) >= x^(B_0 - eps) for all sufficiently large x; and
+    (7) Theorem 1.7 (prime_reciprocal_order_closure_of_fiber_sparsity): conditionally on
+    averaged polynomial fiber sparsity FS(theta) (for 0 < theta <= 1/3 and C_theta > 0,
+    sum_{1 <= d <= floor(Y)} omega_2^*(d) <= C_theta Y^(1 + theta) for all Y >= 2), there exists
+    C > 0 such that F_2(x) <= C x^(1/4) for all x >= 2 (implying Artin's primitive root
+    conjecture for base 2 via Murty-Srinivasan 1987, Thm. 4(ii)); and conditionally on Erdos's
+    1976 order-fiber conjecture (for every eps' > 0 there exists C_{eps'} > 0 such that
+    omega_2^*(d) <= C_{eps'} d^{eps'} for all d >= 1), for every eps > 0 there exists B > 0 such
+    that F_2(x) <= B x^eps for all x >= 2.
+    This formalization does not resolve Artin's conjecture for base 2, Pomerance's P_2(x)
+    conjecture, or Erdos's 1976 order-fiber conjecture without unproved hypotheses.
+  authors:
+    - "Edwin Jongsma"
+  license: "MIT"
+  responsible_maintainers:
+    - "Edwin Jongsma"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11N36", "11A07", "11Y11", "68V20"]
+
+sources:
+  - title: "Reciprocal Orders of 2, Base-2 Pseudoprimes, and Carmichael Numbers: Transfer Laws, Relativization Barriers, and Conditional Closure"
+    authors:
+      - "Edwin Jongsma"
+    id: "https://github.com/dionyziuz/pseudoprimes-order2-palomar"
+    type: "paper"
+    relationship: "formalizes"
+    note: >-
+      Accompanying manuscript (paper/main.tex, paper/main.pdf) and standalone Lean 4 formalization
+      packaging all seven pure-Mathlib theorems (three hypothesis-free results and four conditional
+      implications). Theorem-by-theorem provenance: Theorem 1.1 formalizes J. Perrenet's (Per26)
+      exponent-lossless sharpening of Pomerance's (1981) transfer inequality; Theorem 1.2
+      formalizes an elementary explicit constant 5 for all x >= 2 on the classical O(sqrt(x)/log x)
+      scale (by E. Jongsma); Theorem 1.3 constructs a balanced-corridor shifted-semiprime barrier
+      with even elements q = r*s + 1 and Brun-Titchmarsh bounds on moduli in R_0 union S_0 (by
+      E. Jongsma); Theorems 1.4-1.5 formalize the KS(eps) Rankin upgrade of Pomerance (1981,
+      p. 590) and SP-conditional smooth-product lower bound for S_2(x) (by E. Jongsma within the
+      joint problem framework with J. Perrenet, Per26); Theorem 1.6 formalizes and adapts AGP
+      (1994, Theorem 4.1) from positive-density shifted primes to Hypothesis SP's X^(1 - eta)
+      count via Olson's (1969) p-group Davenport theorem in AddMonoidAlgebra (ZMod r) G; and
+      Theorem 1.7 formalizes FS(theta) (0 < theta <= 1/3) and Erdos-conjecture closures for F_2(x)
+      (by E. Jongsma). Relative to the cited literature (Rankin 1938; Hooley 1967; Olson 1969;
+      Erdos 1976; Pomerance 1981; Erdos & Pomerance 1986; Murty & Srinivasan 1987; Alford,
+      Granville & Pomerance 1994; Pappalardi 1995; Harman 2008; Moree 2012; Kurlberg & Pomerance
+      2013; Kim 2016; Lichtman 2022; Li & Pomerance 2026; Pollack 2026; Perrenet 2026; OpenAI
+      Sept. 24, 2026), these formalized explicit bounds, barrier, and conditional implications are
+      formalized extensions; wider literature priority outside the cited references is unknown.
+  - title: "The reciprocal sum of the multiplicative order"
+    authors:
+      - "Joris Perrenet"
+    id: "unpublished-preprint-Per26-2026-09"
+    type: "paper"
+    relationship: "formalizes"
+    note: >-
+      Unpublished September 2026 companion manuscript (Per26) by J. Perrenet establishing an
+      explicit half-exponent refinement S_a(x) <= x L(x)^(-1/2), proving the sharpened
+      exponent-lossless S_2 -> P_2 transfer inequality formalized here as Theorem 1.1
+      (pseudoprime_transfer_from_reciprocal_order), and diagnosing the omega_2^*(d) < d
+      fiber-counting bottleneck behind the 1/2 exponent wall. Theorems 1.4-1.6 were developed
+      within the joint problem framework of Perrenet and Jongsma, with the Lean 4 formalizations
+      and accompanying manuscript authored by Edwin Jongsma.
+  - title: "There are infinitely many Carmichael numbers"
+    authors:
+      - "W. R. Alford"
+      - "Andrew Granville"
+      - "Carl Pomerance"
+    id: "https://doi.org/10.2307/2118576"
+    type: "paper"
+    relationship: "formalizes"
+    note: >-
+      Ann. of Math. (2) 139 (1994), no. 3, 703-722. Establishes C(x) >= x^(2/7) and, more
+      generally, Theorem 4.1 (C(x) > x^(E*B - eps) for every positive-density smooth-shifted-prime
+      exponent E in E_set and level of distribution B in B_set), via the zero-sum group constant
+      n(G), Proposition 1.2 (formalized from scratch in Solution.lean), the Prachar prime-divisor
+      theorem (Theorem 3.1, formalized with strict sum_{q | M} 1/q < (1 - B)/32 as the abstract
+      AGP(B_0) hypothesis of Theorem 1.6), and B < 5/12 (Theorem 2.1; B < 1/2 under GRH).
+      Theorem 1.6 formalizes and adapts the AGP (1994, Theorem 4.1) combinatorial construction
+      (substituting Olson's 1969 p-group Davenport theorem for Meshulam's character bound),
+      recovering the classical positive-density subcase (E -> 1^-) while relaxing AGP's density
+      hypothesis gamma_1(E) pi(y) to Hypothesis SP's weaker X^(1 - eta) count on (floor(2X), floor(5X)].
+  - title: "A combinatorial problem on finite Abelian groups, I"
+    authors:
+      - "John E. Olson"
+    id: "https://doi.org/10.1016/0022-314X(69)90021-3"
+    type: "paper"
+    relationship: "formalizes"
+    note: >-
+      J. Number Theory 1 (1969), no. 1, 8-10. Proves the p-group Davenport theorem
+      D(bigoplus_k Z / r^(e_k) Z) <= 1 + sum_k (r^(e_k) - 1) via nilpotency of the augmentation
+      ideal in F_r[G_r]. Formalized from scratch inside Solution.lean via AddMonoidAlgebra (ZMod r) G
+      and multiplied across smooth primes r <= y^delta to supply the zero-sum bound for Theorem 1.6.
+  - title: "Weighted dilation graphs, smooth shifted primes and totient fibers"
+    authors:
+      - "OpenAI"
+    id: "https://github.com/openai/math"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      September 24, 2026 preprint (Manuscript No. 011, 68 pp., public archive at
+      https://github.com/openai/math) announcing the smooth-shifted-prime estimate stated
+      explicitly as Hypothesis SP in Theorems 1.5 and 1.6 (taken strictly as an explicit Lean
+      theorem parameter, with zero custom axioms). Neither Theorem 1.5 (S_2(x) >= x^(1 - eps)) nor
+      Theorem 1.6 (C(x) >= x^(B_0 - eps)) is proved in that preprint.
+  - title: "On the distribution of pseudoprimes"
+    authors:
+      - "Carl Pomerance"
+    id: "https://doi.org/10.1090/S0025-5718-1981-0628717-0"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Math. Comp. 37 (1981), no. 156, 587-593. Proves P_2(x) <= x L(x)^(-1/2) for large x,
+      conjectures P_2(x) = x L(x)^(-1 + o(1)) and N_m(x) <= x L(x)^(-1 + o(1)), and observes
+      (p. 590) that an improved estimate for sum_{l_2(p)=d} p^(-c) would strengthen the exponent.
+  - title: "Some remarks on Artin's conjecture"
+    authors:
+      - "M. Ram Murty"
+      - "S. Srinivasan"
+    id: "https://doi.org/10.4153/CMB-1987-012-5"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Canad. Math. Bull. 30 (1987), no. 1, 80-85, Theorem 4(ii). Establishes that F_a(x) = O(x^(1/4))
+      implies Artin's primitive root conjecture for a non-square integer base a > 1 (motivating
+      Theorems 1.2, 1.3, and 1.7) and notes the elementary O(sqrt(x)) scale.
+  - title: "Bemerkungen zu einer Aufgabe in den Elementen"
+    authors:
+      - "Paul Erdos"
+    id: "https://doi.org/10.1007/BF01224655"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Arch. Math. (Basel) 27 (1976), no. 1, 159-163. Proves omega_2^*(d) <= (1/2 + o(1)) d log 2 / log d
+      and formulates the order-fiber sparsity conjecture omega_2^*(d) <= C_{eps'} d^{eps'} entering
+      Theorem 1.7(b) and implying KS(eps) in Theorem 1.4.
+  - title: "Primes in arithmetic progressions to large moduli, and shifted primes without large prime factors"
+    authors:
+      - "Jared Duker Lichtman"
+    id: "https://arxiv.org/abs/2211.09641"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      arXiv:2211.09641 (2022). Establishes C(x) > x^0.3389 without unproved hypotheses, improving
+      Harman (2008)'s 0.333367 and serving as the current hypothesis-free benchmark compared with
+      Theorem 1.6.
+  - title: "Watt's mean value theorem and Carmichael numbers"
+    authors:
+      - "Glyn Harman"
+    id: "https://doi.org/10.1142/S1793042108001316"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Int. J. Number Theory 4 (2008), no. 2, 241-248. Proves C(x) >= x^0.333367 without unproved
+      hypotheses.
+  - title: "Average reciprocals of the order of a modulo n"
+    authors:
+      - "Sungjin Kim"
+    id: "https://doi.org/10.1016/j.jnt.2016.02.009"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      J. Number Theory 166 (2016), 62-75, Theorem 1.1. Proves S_a(x) <= x L(x)^(-1/2 + o(1))
+      without unproved hypotheses.
+  - title: "Fermat pseudoprimes"
+    authors:
+      - "Shuguang Li"
+      - "Carl Pomerance"
+    id: "https://doi.org/10.4064/aa250411-9-10"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Acta Arith. 222 (2026), 191-196. Recent refinements on the distribution of Fermat
+      pseudoprimes and reciprocal multiplicative orders.
+  - title: "Small values of Carmichael's lambda-function"
+    authors:
+      - "Paul Pollack"
+    id: "https://doi.org/10.1093/imrn/rnag224"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Int. Math. Res. Not. IMRN 2026 (2026), no. 19, rnag224 (arXiv:2606.19132). Recent discussion
+      of small Carmichael values and Erdos's 1976 order-fiber conjecture.
+  - title: "On Artin's conjecture"
+    authors:
+      - "Christopher Hooley"
+    id: "https://doi.org/10.1515/crll.1967.225.209"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      J. Reine Angew. Math. 225 (1967), 209-220. Proves Artin's primitive root conjecture
+      conditionally under the Generalized Riemann Hypothesis for Kummer fields.
+  - title: "On the normal number of prime factors of phi(n)"
+    authors:
+      - "Paul Erdos"
+      - "Carl Pomerance"
+    id: "https://doi.org/10.1216/RMJ-1985-15-2-343"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Rocky Mountain J. Math. 15 (1985), no. 2, 343-352 (and related 1986 work on normal orders of
+      multiplicative functions and Carmichael lambda). Background on multiplicative order distribution.
+  - title: "On the r-th power residue symbol and Artin's conjecture"
+    authors:
+      - "Francesco Pappalardi"
+    id: "https://doi.org/10.1090/S0025-5718-1995-1284673-6"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Math. Comp. 64 (1995), no. 210, 829-842 (and related work on prime reciprocal order sums
+      and the Murty-Srinivasan criterion).
+  - title: "Artin's primitive root conjecture -- a survey"
+    authors:
+      - "Pieter Moree"
+    id: "https://doi.org/10.1515/integers-2012-0043"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Integers 12 (2012), no. 6, 1305-1416. Comprehensive survey of Artin's primitive root
+      conjecture and multiplicative order distributions modulo primes.
+  - title: "On a problem of Arnold: the average multiplicative order of a given integer"
+    authors:
+      - "Par Kurlberg"
+      - "Carl Pomerance"
+    id: "https://doi.org/10.2140/ant.2013.7.981"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Algebra Number Theory 7 (2013), no. 4, 981-999. Average and distribution results for the
+      multiplicative order l_a(n) modulo integers n.
+  - title: "The difference between consecutive prime numbers"
+    authors:
+      - "Robert A. Rankin"
+    id: "https://doi.org/10.1112/jlms/s1-13.4.242"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      J. London Math. Soc. s1-13 (1938), no. 4, 242-247. Classical Rankin trick underlying the
+      Euler-product upper bound in Theorem 1.4.
+  - title: "The large sieve"
+    authors:
+      - "H. L. Montgomery"
+      - "R. C. Vaughan"
+    id: "https://doi.org/10.1112/S0025579300004708"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Mathematika 20 (1973), no. 2, 119-134, Theorem 2. Explicit Brun-Titchmarsh inequality
+      pi(z; k, 1) < 2z / (phi(k) log(z/k)) modeled as the order- and index-progression axioms in
+      Theorem 1.3 for moduli in R_0 union S_0.
+  - title: "Multiplicative Number Theory I: Classical Theory"
+    authors:
+      - "Hugh L. Montgomery"
+      - "Robert C. Vaughan"
+    id: "ISBN:978-0-521-84903-6"
+    type: "book"
+    relationship: "background"
+    note: >-
+      Cambridge Studies in Advanced Mathematics 97, Cambridge University Press, 2007. Standard
+      reference for GRH prime-distribution bounds in arithmetic progressions (Chapter 13) giving
+      B_0 = 1/2 in AGP(B_0).
+  - title: "Approximate formulas for some functions of prime numbers"
+    authors:
+      - "J. Barkley Rosser"
+      - "Lowell Schoenfeld"
+    id: "https://doi.org/10.1215/ijm/1255631807"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Illinois J. Math. 6 (1962), no. 1, 64-94. Classical explicit prime-counting and Chebyshev
+      estimates compared with the self-contained Chebyshev 30-combination bounds formalized inside
+      Solution.lean.
+  - title: "An uncertainty inequality and zero subsums"
+    authors:
+      - "Roy Meshulam"
+    id: "https://doi.org/10.1016/0012-365X(90)90375-R"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Discrete Math. 84 (1990), no. 2, 197-200. Classical zero-sum bound n(G) < m(1 + log(|G|/m))
+      cited by AGP (1994) (note: Solution.lean instead proves Olson's 1969 p-group theorem directly
+      in AddMonoidAlgebra (ZMod r) G and multiplies across smooth primes r <= y^delta).
+  - title: "A combinatorial problem on finite Abelian groups. III"
+    authors:
+      - "P. van Emde Boas"
+      - "D. Kruyswijk"
+    id: "Math. Centrum Amsterdam ZW-1969-008 (1969), 1-32"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Classical finite abelian group zero-sum bound cited by AGP (1994); Solution.lean instead
+      formalizes Olson's (1969) p-group theorem directly.
+  - title: "Probleme chinois"
+    authors:
+      - "Alwin Korselt"
+    id: "L'Intermediaire des Mathematiciens 6 (1899), 142-143"
+    type: "paper"
+    relationship: "background"
+    note: >-
+      Korselt's criterion characterizing Carmichael numbers, proved self-containedly inside
+      Solution.lean for Theorem 1.6.
+
+related_formalizations:
+  - id: "https://github.com/dionyziuz/proof_harness"
+    relationship: "adapts"
+    note: >-
+      Author's MIT-licensed human-in-the-loop Lean 4 proving-harness codebase (pinned at commit
+      63f5c8b2267248aeac0740c058eb69026b60efe8) used during exploratory proof engineering; this
+      standalone repository hosts the exact minimal transitive closure (203 private helpers + 7
+      public Challenge/Solution theorems) and accompanying manuscript (paper/).
+
+status:
+  scope: >-
+    Three hypothesis-free theorems (Theorems 1.1-1.3: exponent-lossless S_2 -> P_2 transfer
+    inequality, explicit global bound F_2(x) < 5 sqrt(x) / log x, and balanced-corridor
+    shifted-semiprime relativization barrier) and four conditional implications (Theorems 1.4-1.7:
+    KS(eps) upper bound for S_2 and P_2, SP lower bound for S_2, SP + AGP(B_0) lower bound for
+    Carmichael numbers C(x) adapting AGP 1994 Theorem 4.1 via Olson 1969, and FS(theta)
+    (0 < theta <= 1/3) / Erdos-conjecture closure for F_2(x)). Every external hypothesis
+    (KS(eps), SP, AGP(B_0), FS(theta), Erdos's 1976 conjecture) is passed explicitly as a Lean
+    theorem parameter (zero custom axioms). Does NOT resolve Artin's conjecture for base 2,
+    Pomerance's P_2(x) conjecture, or Erdos's order-fiber conjecture without unproved hypotheses;
+    neither Hypothesis SP nor the AGP Prachar input is proved inside this repository. All 7
+    compared theorems in Challenge.lean are proved in Solution.lean with zero sorry, zero admit,
+    zero native_decide, zero warnings under -DwarningAsError=true, and only Lean's three standard
+    axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "large language models via human-in-the-loop Lean 4 proving harness"
+      framework: "proof_harness (https://github.com/dionyziuz/proof_harness)"
+      tool_setup: >-
+        Exploratory proof engineering and Lean 4 synthesis carried out with the author's
+        human-in-the-loop Lean 4 proving harness against leanprover/lean4:v4.35.0-rc2 and Mathlib.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local workstation and API inference"
+      prompting_notes: >-
+        Multi-stage human-guided theorem-proving loop with Python numerical checks, modular
+        decomposition, minimal transitive-closure extraction, and strict zero-warning cleanup.
+    - method: "manual"
+      models: []
+      framework: "n/a"
+      tool_setup: >-
+        Human problem formulation (building on Per26), mathematical verification of all seven
+        statements and hypotheses against classical number theory, literature attribution,
+        companion manuscript authoring, and standalone Challenge/Solution packaging.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "0"
+        hardware: "local workstation"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: >-
+    All seven formal proofs in Solution.lean were machine-checked by the Lean 4 kernel
+    (v4.35.0-rc2 / Mathlib, zero errors and zero warnings under -DwarningAsError=true,
+    standard axioms only).
+
+fidelity:
+  divergences: >-
+    All seven theorems in Challenge.lean are stated directly in standard Mathlib primitives
+    (orderOf, ZMod, Nat.Prime, Nat.ModEq, Nat.floor, Nat.totient, Nat.primeFactors, Nat.divisors,
+    Nat.Coprime, Odd, Squarefree, Finset.Icc, Finset.Ioc, Finset.filter, Finset.image,
+    Finset.biUnion, Finset.card, Set.PairwiseDisjoint, Real.log, Real.exp, Real.sqrt, sSup) with
+    zero custom definitions in the public theorem statements. Exact formal-vs-classical details:
+    (1) In Theorem 1.1, S_2(t) sums over all odd positive integers 1 <= n <= t (including n = 1,
+    where orderOf (2 : ZMod 1) = 1 contributes 1/1 = 1, and all odd primes); P_2(x) counts odd
+    composite n in [2, floor(x)] with 2^(n - 1) == 1 (mod n); and the effective domain 1 < x,
+    1 < Y, Y^3 <= x is nonempty (e.g., Y = 2, x = 8).
+    (2) In Theorem 1.3, because R_0 and S_0 consist of odd primes > 1490 (for x >= e^16), every
+    element q = r*s + 1 in F_r is an even shifted semiprime in N (not prime and not odd), and
+    Brun-Titchmarsh bounds are verified specifically for moduli in R_0 union S_0 rather than
+    small moduli; this faithfully scopes the relativization barrier to arguments relying solely
+    on fiber disjointness, corridor bounds, cyclotomic log-sum, Brun-Titchmarsh for moduli in
+    R_0 union S_0, and global count #U < x / log x. The corridor bounds
+    x^(1/4) < r <= x^(3/4)/log x and x^(1/4) < s < x^(3/4) follow automatically from the stated
+    intervals ((1/2)x^(1/2), (7/10)x^(1/2)] and ((7/10)x^(1/2), x^(1/2)] for x >= e^16.
+    (3) In Theorem 1.4, the formal conclusion bounds S_2(x) and P_2(x) (the uniform bound on
+    N_m(x) is proved internally as a private helper rather than exported in the public conclusion).
+    In Theorem 1.5, the formal conclusion bounds S_2(x) >= x^(1 - eps) (existence of m with
+    N_m(x) >= x^(1 - eps) is noted only as an informal prose remark). In Theorem 1.6, the formal
+    conclusion bounds C(x) >= x^(B_0 - eps) directly for the abstract level parameter B_0 in
+    (0, 1/2], with strict sum_{q | M} 1/q < (1 - B)/32 matching AGP (1994, Theorem 3.1) verbatim,
+    and Carmichael numbers defined via a in Finset.Icc 1 n, Nat.Coprime a n ->
+    a^(n - 1) == 1 [MOD n] (equivalent to all integers coprime to n since 1..n is a complete
+    residue system mod n and a = n is not coprime to n >= 2); the concrete instantiations
+    B_0 = 5/12 (AGP 1994 Thm. 2.1) and B_0 = 1/2 (Dirichlet GRH) and the inequality P_2(x) >= C(x)
+    are discussed in prose.
+    (4) In Theorem 1.7, every odd prime q with orderOf (2 : ZMod q) = d divides 2^d - 1 < 2^d,
+    so Finset.Icc 3 (2^d) filtered by (q.Prime and orderOf (2 : ZMod q) = d) has cardinality
+    identically equal to the full order-d prime fiber count omega_2^*(d); Murty-Srinivasan's
+    deduction from F_2(x) = O(x^(1/4)) to Artin's conjecture for base 2 is cited from the
+    literature rather than formalized here.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Edwin Jongsma"
+  notes: >-
+    No independent human peer refereeing has occurred. Two internal review activities were carried
+    out prior to publication: (1) manual author audit by Edwin Jongsma separated into (a) a
+    statement-and-type audit of Challenge.lean (verifying pure-Mathlib classical fidelity, exact
+    definitional Expr and levelParams equality against Solution.lean for all 7 theorems, and that
+    its deliberate sorry placeholders appear only in the 7 theorem bodies) and (b) a
+    proof-and-kernel audit of Solution.lean (verifying zero sorry, zero warnings under
+    -DwarningAsError=true on leanprover/lean4:v4.35.0-rc2, standard axioms only
+    ([propext, Classical.choice, Quot.sound]), and absence of forbidden tokens including sorry,
+    admit, native_decide, unsafe, implemented_by, extern, and axiom); and (2) automated
+    LLM-assisted pre-submission auditing using the author's local science_checker workflows
+    (both Palomar and arXiv audits), covering the accompanying LaTeX manuscript (paper/main.tex),
+    its bibliographic metadata, and its alignment with anc/PseudoprimesOrder2Core.lean.
+
+alignment:
+  namespace: "PseudoprimesOrder2"
+  statements:
+    - source: "Theorem 1.1 — Hypothesis-free exponent-lossless transfer inequality from S_2(t) to P_2(x) (J. Perrenet, Per26)"
+      lean: "PseudoprimesOrder2.pseudoprime_transfer_from_reciprocal_order"
+      module: "Challenge"
+      status: "proved"
+      note: "Hypothesis-free. Formalizes J. Perrenet's Sept. 2026 sharpening of Pomerance (1981): for all x > 1, Y > 1 with Y^3 <= x, P_2(x) <= (3 + log x)(x/Y) + (1 + 2 log Y) x * sup_{x/Y^3 <= t <= x/Y} (S_2(t)/t)."
+    - source: "Theorem 1.2 — Hypothesis-free explicit global prime reciprocal order bound F_2(x) < 5 sqrt(x) / log x"
+      lean: "PseudoprimesOrder2.prime_reciprocal_order_sum_lt_five_sqrt_div_log"
+      module: "Challenge"
+      status: "proved"
+      note: "Hypothesis-free and effective for every real x >= 2 (explicit global constant on the classical O(sqrt(x)/log x) scale): sum_{3 <= p <= x, p prime} 1/ord_p(2) < 5 sqrt(x) / log x."
+    - source: "Theorem 1.3 — Hypothesis-free balanced-corridor semiprime relativization barrier"
+      lean: "PseudoprimesOrder2.balanced_corridor_semiprime_barrier"
+      module: "Challenge"
+      status: "proved"
+      note: "Hypothesis-free for every x >= e^16. Constructs nonempty prime sets R_0 subset ((1/2)x^(1/2), (7/10)x^(1/2)] and S_0 subset ((7/10)x^(1/2), x^(1/2)] with pairwise disjoint even shifted-semiprime fibers F_r = {r*s + 1 : s in S_0} (union U) satisfying x^(1/2) < q <= x, cyclotomic log-sum for all r in R_0, Brun-Titchmarsh bounds on F_r for every r in R_0, z > r and on U in 1 (mod s) for every s in S_0, z > s, and #U < x/log x, yet sum_{r in R_0} #F_r / r > x^(1/2) / (120 (log x)^2)."
+    - source: "Theorem 1.4 — Conditional Kummer-sparsity upper bounds for S_2(x) and P_2(x)"
+      lean: "PseudoprimesOrder2.reciprocal_order_and_pseudoprime_upper_of_KS"
+      module: "Challenge"
+      status: "proved"
+      note: "Conditional on KS(eps) (0 < eps < 1/2; exists d_KS, forall d >= d_KS, I >= d^eps, pi_2^*(d; I) <= I^(1 - eps)), passed as an explicit theorem hypothesis. Proves S_2(x) <= x L(x)^(-(1 - eps)) and P_2(x) <= x L(x)^(-(1 - eps)) for all sufficiently large x (internally invoking Theorem 1.1)."
+    - source: "Theorem 1.5 — Conditional smooth-shifted-primes lower bound for S_2(x)"
+      lean: "PseudoprimesOrder2.reciprocal_order_sum_lower_of_SP"
+      module: "Challenge"
+      status: "proved"
+      note: "Conditional on Hypothesis SP (forall 0 < delta < 1/4, eta > 0, exists X_0, forall X >= X_0, #{p in (floor(2X), floor(5X)] : p prime, P^+(p - 1) <= floor(X^delta)} >= X^(1 - eta); announced in OpenAI's Sept. 24, 2026 preprint, Thm. 1.2), passed as an explicit theorem hypothesis. Proves S_2(x) >= x^(1 - eps) for every eps > 0 and all sufficiently large x."
+    - source: "Theorem 1.6 — Conditional Carmichael number lower bound adapting AGP (1994, Thm. 4.1) under SP and AGP(B_0)"
+      lean: "PseudoprimesOrder2.carmichael_lower_of_SP_and_AGP"
+      module: "Challenge"
+      status: "proved"
+      note: "Formalizes and adapts AGP (1994, Thm. 4.1) via Olson's (1969) p-group Davenport theorem, conditional on Hypothesis SP and the AGP (1994, Thm. 3.1) Prachar prime-divisor bound (with strict sum_{q | M} 1/q < (1 - B)/32) for all 0 < B < B_0 (0 < B_0 <= 1/2), both passed as explicit theorem hypotheses. Proves C(x) >= x^(B_0 - eps) for every eps > 0 and all sufficiently large x (B_0 = 5/12 via AGP 1994 Thm. 2.1 without GRH; B_0 = 1/2 under Dirichlet GRH)."
+    - source: "Theorem 1.7 — Conditional closure of F_2(x) under averaged fiber sparsity FS(theta) (0 < theta <= 1/3) and Erdos's order-fiber conjecture"
+      lean: "PseudoprimesOrder2.prime_reciprocal_order_closure_of_fiber_sparsity"
+      module: "Challenge"
+      status: "proved"
+      note: "Conjunction of two conditional implications: (a) under FS(theta) (for 0 < theta <= 1/3 and C_theta > 0, sum_{1 <= d <= floor(Y)} omega_2^*(d) <= C_theta Y^(1 + theta) for all Y >= 2), there exists C > 0 such that F_2(x) <= C x^(1/4) for all x >= 2 (yielding Artin's conjecture for base 2 via Murty-Srinivasan 1987); (b) under Erdos's 1976 order-fiber conjecture (for every eps' > 0 there exists C_{eps'} > 0 such that omega_2^*(d) <= C_{eps'} d^{eps'} for all d >= 1), for every eps > 0 there exists B > 0 such that F_2(x) <= B x^eps for all x >= 2."
+
+acknowledgements: >-
+  Built with Lean 4 (v4.35.0-rc2) and Mathlib. Explicitly acknowledges J. Perrenet (Per26,
+  September 2026) for the sharpened exponent-lossless transfer principle (Theorem 1.1) and
+  bottleneck analysis, Alford, Granville & Pomerance (1994) and John E. Olson (1969) for the
+  combinatorial foundations formalized in Theorem 1.6, and OpenAI (September 24, 2026 preprint,
+  https://github.com/openai/math) as the source of Hypothesis SP. Author contact: Edwin Jongsma
+  (marvin@dionyziuz.com).

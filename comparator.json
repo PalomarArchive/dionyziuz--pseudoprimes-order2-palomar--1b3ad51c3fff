@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PseudoprimesOrder2.pseudoprime_transfer_from_reciprocal_order",
+    "PseudoprimesOrder2.prime_reciprocal_order_sum_lt_five_sqrt_div_log",
+    "PseudoprimesOrder2.balanced_corridor_semiprime_barrier",
+    "PseudoprimesOrder2.reciprocal_order_and_pseudoprime_upper_of_KS",
+    "PseudoprimesOrder2.reciprocal_order_sum_lower_of_SP",
+    "PseudoprimesOrder2.carmichael_lower_of_SP_and_AGP",
+    "PseudoprimesOrder2.prime_reciprocal_order_closure_of_fiber_sparsity"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
