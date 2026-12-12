@@ -77,20 +77,20 @@ sources:
     type: "paper"
     relationship: "formalizes"
     note: >-
-      Accompanying manuscript (paper/main.tex, paper/main.pdf) and standalone Lean 4 formalization
-      packaging all seven pure-Mathlib theorems (three hypothesis-free results and four conditional
-      implications). Theorem-by-theorem provenance: Theorem 1.1 formalizes J. Perrenet's (Per26)
-      exponent-lossless sharpening of Pomerance's (1981) transfer inequality; Theorem 1.2
-      formalizes an elementary explicit constant 5 for all x >= 2 on the classical O(sqrt(x)/log x)
-      scale (by E. Jongsma); Theorem 1.3 constructs a balanced-corridor shifted-semiprime barrier
-      with even elements q = r*s + 1 and Brun-Titchmarsh bounds on moduli in R_0 union S_0 (by
-      E. Jongsma); Theorems 1.4-1.5 formalize the KS(eps) Rankin upgrade of Pomerance (1981,
-      p. 590) and SP-conditional smooth-product lower bound for S_2(x) (by E. Jongsma within the
-      joint problem framework with J. Perrenet, Per26); Theorem 1.6 formalizes and adapts AGP
-      (1994, Theorem 4.1) from positive-density shifted primes to Hypothesis SP's X^(1 - eta)
-      count via Olson's (1969) p-group Davenport theorem in AddMonoidAlgebra (ZMod r) G; and
-      Theorem 1.7 formalizes FS(theta) (0 < theta <= 1/3) and Erdos-conjecture closures for F_2(x)
-      (by E. Jongsma). Relative to the cited literature (Rankin 1938; Hooley 1967; Olson 1969;
+      Accompanying joint manuscript (paper/main.tex, paper/main.pdf) and standalone Lean 4
+      formalization packaging all seven pure-Mathlib theorems (three hypothesis-free results and
+      four conditional implications). J. Perrenet's (Per26) sharpened exponent-lossless transfer
+      inequality and diagnosis of the omega_2^*(d) < d fiber-counting bottleneck serve as the
+      organizing catalyst: Theorem 1.1 formalizes Per26's sharpening of Pomerance's (1981)
+      transfer inequality; Theorems 1.2, 1.3, and 1.7 follow up directly on that prime-fiber
+      bottleneck (explicit constant 5 on the O(sqrt(x)/log x) scale, balanced-corridor even
+      shifted-semiprime barrier with Brun-Titchmarsh bounds on moduli in R_0 union S_0, and
+      FS(theta) / Erdos-conjecture closures for F_2(x)); Theorems 1.4-1.5 cascade from Theorem 1.1
+      to pair KS(eps) Rankin bounds (upgrading Pomerance 1981, p. 590) with an SP-conditional
+      smooth-product lower bound for S_2(x); and Theorem 1.6 formalizes and adapts AGP (1994,
+      Theorem 4.1) from positive-density shifted primes to Hypothesis SP's X^(1 - eta) count via
+      Olson's (1969) p-group Davenport theorem in AddMonoidAlgebra (ZMod r) G. Relative to the
+      cited literature (Rankin 1938; Hooley 1967; Olson 1969;
       Erdos 1976; Pomerance 1981; Erdos & Pomerance 1986; Murty & Srinivasan 1987; Alford,
       Granville & Pomerance 1994; Pappalardi 1995; Harman 2008; Moree 2012; Kurlberg & Pomerance
       2013; Kim 2016; Lichtman 2022; Li & Pomerance 2026; Pollack 2026; Perrenet 2026; OpenAI
@@ -107,10 +107,8 @@ sources:
       explicit half-exponent refinement S_a(x) <= x L(x)^(-1/2), proving the sharpened
       exponent-lossless S_2 -> P_2 transfer inequality formalized here as Theorem 1.1
       (pseudoprime_transfer_from_reciprocal_order), and diagnosing the omega_2^*(d) < d
-      fiber-counting bottleneck behind the 1/2 exponent wall. Theorems 1.4-1.6 were developed
-      within the joint problem framework of Perrenet and Jongsma, and packaged together in the
-      joint companion manuscript by Joris Perrenet and Edwin Jongsma with Lean 4 formalizations
-      by Edwin Jongsma.
+      fiber-counting bottleneck behind the 1/2 exponent wall — the organizing catalyst from which
+      Theorems 1.2-1.7 cascade in this joint Perrenet-Jongsma manuscript and Lean 4 formalization.
   - title: "There are infinitely many Carmichael numbers"
     authors:
       - "W. R. Alford"
