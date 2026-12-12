@@ -58,6 +58,7 @@ project:
     This formalization does not resolve Artin's conjecture for base 2, Pomerance's P_2(x)
     conjecture, or Erdos's 1976 order-fiber conjecture without unproved hypotheses.
   authors:
+    - "Joris Perrenet"
     - "Edwin Jongsma"
   license: "MIT"
   responsible_maintainers:
@@ -70,6 +71,7 @@ classification:
 sources:
   - title: "Reciprocal Orders of 2, Base-2 Pseudoprimes, and Carmichael Numbers: Transfer Laws, Relativization Barriers, and Conditional Closure"
     authors:
+      - "Joris Perrenet"
       - "Edwin Jongsma"
     id: "https://github.com/dionyziuz/pseudoprimes-order2-palomar"
     type: "paper"
@@ -106,8 +108,9 @@ sources:
       exponent-lossless S_2 -> P_2 transfer inequality formalized here as Theorem 1.1
       (pseudoprime_transfer_from_reciprocal_order), and diagnosing the omega_2^*(d) < d
       fiber-counting bottleneck behind the 1/2 exponent wall. Theorems 1.4-1.6 were developed
-      within the joint problem framework of Perrenet and Jongsma, with the Lean 4 formalizations
-      and accompanying manuscript authored by Edwin Jongsma.
+      within the joint problem framework of Perrenet and Jongsma, and packaged together in the
+      joint companion manuscript by Joris Perrenet and Edwin Jongsma with Lean 4 formalizations
+      by Edwin Jongsma.
   - title: "There are infinitely many Carmichael numbers"
     authors:
       - "W. R. Alford"
