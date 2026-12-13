@@ -13,8 +13,9 @@ project:
     Mathlib primitives (zero custom definitions in the public theorem statements), this
     repository establishes:
     (1) Theorem 1.1 (pseudoprime_transfer_from_reciprocal_order): a hypothesis-free
-    exponent-lossless transfer inequality (preserving the subexponential L(x) exponent up to
-    logarithmic factors; formalizing J. Perrenet's Sept. 2026 sharpening of Pomerance 1981)
+    exponent-lossless transfer inequality (preserving the leading L(x) exponent, transferring
+    S_2(t) <= t L(t)^(-a + o(1)) to P_2(x) << x L(x)^(-a + o(1)); formalizing J. Perrenet's
+    Sept. 2026 sharpening of Pomerance 1981)
     bounding P_2(x) <= (3 + log x)(x/Y) + (1 + 2 log Y) x * sup_{x/Y^3 <= t <= x/Y} (S_2(t)/t)
     for all x > 1, Y > 1 with Y^3 <= x;
     (2) Theorem 1.2 (prime_reciprocal_order_sum_lt_five_sqrt_div_log): a hypothesis-free
@@ -171,7 +172,9 @@ sources:
     note: >-
       Canad. Math. Bull. 30 (1987), no. 1, 80-85, Theorem 4(ii). Establishes that F_a(x) = O(x^(1/4))
       implies Artin's primitive root conjecture for a non-square integer base a > 1 (motivating
-      Theorems 1.2, 1.3, and 1.7) and notes the elementary O(sqrt(x)) scale.
+      Theorems 1.2, 1.3, and 1.7) and notes the elementary O(sqrt(x)) scale (note that Erdos and
+      Murty 1999 already proved F_2(x) = o(sqrt(x)/log x) without GRH, while
+      power-saving bounds F_2(x) = O(x^(1/2 - delta)) remain open even under GRH).
   - title: "Bemerkungen zu einer Aufgabe in den Elementen"
     authors:
       - "Paul Erdos"
