@@ -124,10 +124,10 @@ sources:
       n(G), Proposition 1.2 (formalized from scratch in Solution.lean), the Prachar prime-divisor
       theorem (Theorem 3.1, formalized with strict sum_{q | M} 1/q < (1 - B)/32 as the abstract
       AGP(B_0) hypothesis of Theorem 1.6), and B < 5/12 (Theorem 2.1; B < 1/2 under GRH).
-      Theorem 1.6 formalizes and adapts the AGP (1994, Theorem 4.1) combinatorial construction
-      (substituting Olson's 1969 p-group Davenport theorem for Meshulam's character bound),
-      recovering the classical positive-density subcase (E -> 1^-) while relaxing AGP's density
-      hypothesis gamma_1(E) pi(y) to Hypothesis SP's weaker X^(1 - eta) count on (floor(2X), floor(5X)].
+      Theorem 1.6 formalizes an adaptation of the AGP (1994, Theorem 4.1) combinatorial
+      construction (substituting Olson's 1969 p-group Davenport theorem for Meshulam's character
+      bound) under Hypothesis SP (which requires an X^(1 - eta) count of x^delta-smooth shifted
+      primes on (floor(2X), floor(5X)] for arbitrarily small delta > 0) and AGP(B_0).
   - title: "A combinatorial problem on finite Abelian groups, I"
     authors:
       - "John E. Olson"
@@ -345,8 +345,9 @@ sources:
     type: "paper"
     relationship: "background"
     note: >-
-      Korselt's criterion characterizing Carmichael numbers, proved self-containedly inside
-      Solution.lean for Theorem 1.6.
+      Sufficiency direction of Korselt's criterion (any squarefree product of at least two
+      distinct primes with p - 1 | n - 1 for every prime factor p | n is a Carmichael number),
+      proved self-containedly inside Solution.lean for Theorem 1.6.
 
 related_formalizations:
   - id: "https://github.com/dionyziuz/proof_harness"
